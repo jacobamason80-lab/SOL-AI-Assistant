@@ -8,7 +8,7 @@ Function .onInit
   ${EndIf}
 FunctionEnd
 Name "SOL 1.0.0 RC1"
-OutFile "../dist/SOL-1.0.0-rc1-win-x64.exe"
+OutFile "..\dist\SOL-1.0.0-rc1-win-x64.exe"
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\SOL"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\SOL-Assistant"
@@ -19,7 +19,7 @@ Section
   SetShellVarContext current
   StrCpy $INSTDIR "$LOCALAPPDATA\Programs\SOL"
   SetOutPath "$INSTDIR"
-  File /r "../build/windows/payload/*"
+  File /r "..\build\windows\payload\*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\SOL Assistant.lnk" "$INSTDIR\python.exe" '-B "$INSTDIR\sol.py"'
   WriteRegStr HKCU "${KEY}" "DisplayName" "SOL Assistant"
@@ -33,7 +33,7 @@ Section "Uninstall"
   SetShellVarContext current
   Delete "$SMPROGRAMS\SOL Assistant.lnk"
   DeleteRegKey HKCU "${KEY}"
-  !include "../build/windows/remove.nsh"
+  !include "..\build\windows\remove.nsh"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
 SectionEnd
