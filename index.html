@@ -862,6 +862,13 @@
       paint();
     }
 
+    function formattedAnswer(result) {
+      if (result.measured) return result.answer;
+      const m = result.sample;
+      const readings = m ? "Sample · CPU " + m.cpu + "% · RAM " + m.memory + "% · Disk " + m.disk + "%\n" : "";
+      return readings + "AI suggestion · Verify before acting.\n" + result.answer;
+    }
+
     $("#ai").onclick = async () => {
       busy = true;
       phase();
@@ -880,7 +887,7 @@
           " · " +
           new Date().toLocaleTimeString() +
           "\n" +
-          result.answer;
+          formattedAnswer(result);
       } catch {
         $("#answer").textContent =
           "Local AI unavailable. Check that Ollama is running with a text model installed, then try again.";
@@ -960,7 +967,7 @@
         return "Check whether another device on this Wi-Fi can open the same site. If it can, start with the connection settings on this PC. SOL cannot measure your network.";
       if (!latest)
         return "No current sample. Check that the SOL terminal is still running.";
-      if (/memory|ram\b/i.test(text))
+      if (/memory|\bram\b/i.test(text))
         return (
           latest.available +
           " GiB of RAM is available. Sort apps by memory in your system monitor and compare usage before and after closing an unused app."
@@ -1008,7 +1015,7 @@
       updateControls();
       bubble("You", text, "user");
       const messages = [...historyTurns, { role: "user", content: text }];
-      notice.textContent = "Waiting for Ollama… Clear chat to cancel.";
+      notice.textContent = "Checking your question… Clear chat to cancel.";
       const timer = setTimeout(() => run.abort(), 125000);
       try {
         const response = await fetch("/chat", {
@@ -1020,7 +1027,7 @@
         if (!response.ok) throw Error();
         const result = await response.json();
         if (request !== run) return;
-        bubble("SOL · " + result.model, result.answer, "assistantReply");
+        bubble("SOL · " + result.model, formattedAnswer(result), "assistantReply");
         historyTurns = [
           ...messages,
           { role: "assistant", content: result.answer.slice(0, 2000) },

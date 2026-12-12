@@ -2,6 +2,7 @@
 import http.client
 import json
 import platform
+import re
 import socket
 import sys
 import time
@@ -77,7 +78,7 @@ def explain():
     answer = result["response"].strip()
     if not answer:
         raise ValueError("No response")
-    return dict(model=model, answer=answer)
+    return dict(model=model, answer=answer, sample=metrics)
 
 
 def event_prompt(item):
@@ -128,9 +129,39 @@ def chat_messages(payload):
     return clean
 
 
+def comparison(question, metrics):
+    """Calculate common direct usage questions, including ties, without a model."""
+    q = question.lower().strip(" ?.!\n")
+    if not re.match(r"^(which|what|compare|rank|show|is)\b", q):
+        return None
+    if re.search(r"\b(process|app|application|program|service|yesterday|peak|history|historical|network|temperature|speed|safe|recommended|should|normal|free|available)\b", q):
+        return None
+    labels = {"cpu": "CPU", "memory": "RAM", "disk": "Disk"}
+    selected = [key for key, pattern in (
+        ("cpu", r"\b(cpu|processor)\b"), ("memory", r"\b(ram|memory)\b"),
+        ("disk", r"\b(disk|storage)\b")) if re.search(pattern, q)]
+    if len(selected) == 1:
+        return None
+    if not selected and not re.search(r"\b(usage|percentages?|readings?|resources?|utilization)\b", q):
+        return None
+    if not re.search(r"\b(compare|rank|highest|lowest|higher|lower|biggest|largest|smallest|most|least)\b", q):
+        return None
+    keys = selected or list(labels)
+    descending = not re.search(r"\b(lowest|lower|smallest|least)\b", q)
+    order = sorted(keys, key=metrics.get, reverse=descending)
+    names = [labels[k] for k in order if metrics[k] == metrics[order[0]]]
+    label = "Highest" if descending else "Lowest"
+    values = ", ".join(f"{labels[k]} {metrics[k]}%" for k in order)
+    return (f"{label} usage in this sample — {' and '.join(names)}. {values}. "
+            "Disk measures capacity used. A single comparison cannot identify a slowdown.")
+
+
 def chat(messages):
-    model = local_model()
     metrics = sample_metrics()
+    measured = comparison(messages[-1]["content"], metrics)
+    if measured:
+        return dict(model="Measured locally", answer=measured, measured=True)
+    model = local_model()
     system = (
         "You are SOL, an IT tutor. Answer briefly in plain text. Give one "
         "reversible diagnostic step and explain what to look for. Never request "
@@ -149,7 +180,7 @@ def chat(messages):
     answer = result["message"]["content"].strip()
     if not answer:
         raise ValueError("No response")
-    return dict(model=model, answer=answer)
+    return dict(model=model, answer=answer, sample=metrics)
 
 
 class Dashboard(BaseHTTPRequestHandler):

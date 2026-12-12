@@ -181,3 +181,29 @@ class CollectorTests(unittest.TestCase):
             self.assertLessEqual(len(record["message"]), 1500)
         for record in d.startup():
             self.assertGreaterEqual(record["copies"], 1)
+
+
+class ComparisonTests(unittest.TestCase):
+    def setUp(self):
+        self.sample = dict(cpu=2, memory=30, disk=40, free=100, available=8)
+
+    @patch("sol.ollama", side_effect=AssertionError("Unexpected model call"))
+    def test_direct_comparison_without_ai(self, model):
+        with patch("sol.sample_metrics", return_value=self.sample):
+            result = sol.chat([dict(role="user", content="Which is highest among the three percentages?")])
+        self.assertTrue(result["measured"])
+        self.assertIn("— Disk.", result["answer"])
+        self.assertIn("Disk 40%", result["answer"])
+
+    def test_ties_and_pair_selection(self):
+        self.sample["cpu"] = 30
+        text = sol.comparison("Which is higher, RAM or CPU?", self.sample)
+        self.assertIn("CPU and RAM", text)
+        self.assertNotIn("Disk 40%", text)
+        self.assertIn("Lowest", sol.comparison("What is the lowest usage?", self.sample))
+
+    def test_skip_other_questions(self):
+        for q in ("Which process uses the most CPU?", "Which app uses the most resources?",
+                  "What is normal RAM usage?", "What is the highest temperature?",
+                  "What was my highest CPU usage yesterday?"):
+            self.assertIsNone(sol.comparison(q, self.sample))

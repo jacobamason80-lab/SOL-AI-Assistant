@@ -352,7 +352,7 @@
           });
           if (!r.ok) throw Error();
           const data = await r.json();
-          answer.textContent = data.model + " · " + data.answer;
+          answer.textContent = data.model + " · AI suggestion based on event metadata only. Verify in Event Viewer.\n" + data.answer;
         } catch {
           answer.textContent =
             "Explanation unavailable. Check Ollama and your local model. The log remains available.";

@@ -469,7 +469,10 @@
         data.id = current.id;
         data.revision = current.revision;
       }
-      $("#submit").disabled = $("#cancel").disabled = true;
+      // Freeze the posted values while the database is committing them.
+      for (const control of form.elements) control.disabled = true;
+      form.setAttribute("aria-busy", "true");
+      $("#submit").textContent = "Saving…";
       try {
         const saved = await api(data);
         tickets = [saved, ...tickets.filter((t) => t.id !== saved.id)];
@@ -483,7 +486,10 @@
       } catch (e) {
         $("#error").textContent = e.message;
       } finally {
-        $("#submit").disabled = $("#cancel").disabled = false;
+        for (const control of form.elements) control.disabled = false;
+        form.removeAttribute("aria-busy");
+        $("#submit").textContent = "Save ticket";
+        if (modal.open) $("#submit").focus();
       }
     };
     $("#refresh").onclick = refresh;

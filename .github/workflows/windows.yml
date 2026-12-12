@@ -19,12 +19,18 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Load v0.5 ticket writer for the upgrade test
+        uses: actions/checkout@v6
+        with:
+          ref: b6154aaf569e543a6c6153957d93c61a50684e8b
+          path: baseline
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Install build dependencies
         run: |
-          python -m pip install -r requirements.txt
+          python -m pip install -r requirements.txt playwright==1.55.0
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           choco install nsis --version=3.11 --allow-downgrade -y --no-progress
       - name: Assemble Windows x64 installer
