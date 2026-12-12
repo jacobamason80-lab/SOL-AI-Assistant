@@ -16,10 +16,10 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Install build dependencies
@@ -35,7 +35,7 @@ jobs:
         run: python -m unittest -v
       - name: Record tested source
         run: Set-Content -Path dist/REVISION.txt -Value $env:GITHUB_SHA -Encoding ascii
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: SOL-win-x64-${{ github.sha }}
           path: dist/

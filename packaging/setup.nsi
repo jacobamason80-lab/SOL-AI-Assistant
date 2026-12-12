@@ -1,10 +1,16 @@
 Unicode true
-Target amd64-unicode
+SetCompressor /SOLID lzma
+!include "x64.nsh"
+Function .onInit
+  ${IfNot} ${RunningX64}
+    MessageBox MB_ICONSTOP "SOL requires 64-bit Windows." /SD IDOK
+    Abort
+  ${EndIf}
+FunctionEnd
 Name "SOL 1.0.0 RC1"
 OutFile "../dist/SOL-1.0.0-rc1-win-x64.exe"
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\SOL"
-SetCompressor /SOLID lzma
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\SOL-Assistant"
 Page instfiles
 UninstPage uninstConfirm
