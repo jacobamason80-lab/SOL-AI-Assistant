@@ -1,0 +1,43 @@
+name: Windows installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '*.py'
+      - '*.html'
+      - requirements.txt
+      - 'packaging/**'
+      - '.github/workflows/windows.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          choco install nsis --version=3.11 --allow-downgrade -y --no-progress
+      - name: Assemble Windows x64 installer
+        run: python packaging/build.py "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+      - name: Exercise clean install, reinstall and uninstall
+        run: python packaging/smoke.py
+      - name: Run source tests
+        run: python -m unittest -v
+      - name: Record tested source
+        run: Set-Content -Path dist/REVISION.txt -Value $env:GITHUB_SHA -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SOL-win-x64-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14

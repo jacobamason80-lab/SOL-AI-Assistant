@@ -1,0 +1,8 @@
+# SOL 1.0 RC1 · release review
+
+**Pending verification. No release sign-off.** All timestamps UTC on 2026-12-12.
+
+- 22:13 · Verified v0.5 base b6154aaf569e543a6c6153957d93c61a50684e8b. Linux baseline passed 21 tests. Native Windows check skipped.
+- 22:16:46 · NSIS 3.11 produced a 10,596,857-byte x64 candidate from the working tree. Initial SHA-256 99430170803dab03f26a5e6c6fedb15fc517653c594fc5bed4e129872e0ef905.
+- 22:16:51 · Review began. Deadline 23:16:51. Extracted the installer with 7-Zip and matched all 59 runtime and application files against its SHA-256 manifest. Linux regression rerun passed 21 tests with one Windows skip. Native launch is pending.
+- 22:17:15 · Started continuous metrics and synthetic ticket concurrency checks with a temporary user data folder.

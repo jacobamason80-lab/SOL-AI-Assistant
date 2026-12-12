@@ -3,6 +3,7 @@ import http.client
 import json
 import platform
 import socket
+import sys
 import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -228,7 +229,8 @@ if __name__ == "__main__":
     with ThreadingHTTPServer(("127.0.0.1", 0), Dashboard) as server:
         url = f"http://127.0.0.1:{server.server_port}/"
         print(f"SOL is running at {url}  |  Press Ctrl+C to stop.", flush=True)
-        webbrowser.open(url)
+        if "--no-browser" not in sys.argv:
+            webbrowser.open(url)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
