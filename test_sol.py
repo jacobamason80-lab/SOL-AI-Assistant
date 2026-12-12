@@ -21,7 +21,7 @@ class DashboardTests(unittest.TestCase):
     def request(self, path="/metrics", body=None, **headers):
         conn = http.client.HTTPConnection(*self.server.server_address, timeout=5)
         try:
-            conn.request("POST" if path in ("/explain", "/chat") else "GET", path, body=body,
+            conn.request("POST" if path in ("/explain", "/chat", "/event") else "GET", path, body=body,
                          headers={"X-SOL": "1", **headers})
             response = conn.getresponse()
             return response.status, response.read()
@@ -93,3 +93,91 @@ class DashboardTests(unittest.TestCase):
     def test_chat_offline(self, model):
         body = json.dumps(dict(messages=[{"role": "user", "content": "Hello"}]))
         self.assertEqual(self.request("/chat", body)[0], 503)
+
+    def test_diagnostics_access(self):
+        self.assertEqual(self.request("/diagnostics")[0], 200)
+        url = "/diagnostics/snapshot"
+        self.assertEqual(self.request(url, **{"X-SOL": ""})[0], 403)
+        self.assertEqual(self.request(url, Origin="https://other.invalid")[0], 403)
+        with sol.diagnostics.LOCK:
+            self.assertEqual(self.request(url)[0], 409)
+
+    @patch("diagnostics.WINDOWS", False)
+    def test_partial_snapshot(self):
+        status, body = self.request("/diagnostics/snapshot")
+        self.assertEqual(status, 200)
+        result = json.loads(body)
+        for view in ("events", "startup"):
+            self.assertIn("Windows", result[view]["error"])
+        self.assertIn("cpu", result["metrics"]["data"])
+        self.assertIn("rows", result["processes"]["data"])
+
+    @patch("sol.ollama")
+    def test_event_minimal_prompt(self, model):
+        model.side_effect = [{"models": [{"name": "demo"}]}, {"response": "Check details"}]
+        item = dict(log="Application", id=1000, provider="Example",
+                    level=2, message="PRIVATE", time="SECRET")
+        status, body = self.request("/event", json.dumps(item))
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body)["answer"], "Check details")
+        prompt = model.call_args.args[1]["prompt"]
+        self.assertIn("Example", prompt)
+        self.assertNotIn("PRIVATE", prompt)
+        self.assertNotIn("SECRET", prompt)
+
+    @patch("sol.ollama", side_effect=ConnectionRefusedError)
+    def test_event_validation(self, model):
+        base = dict(log="System", id=10, provider="Test", level=3)
+        for change in (dict(log="Security"), dict(id=True), dict(level=6),
+                       dict(provider="abc\nxyz"), dict(id=-1)):
+            self.assertEqual(self.request("/event", json.dumps(base | change))[0], 400)
+        model.assert_not_called()
+        self.assertEqual(self.request("/event", json.dumps(base))[0], 503)
+
+
+class CollectorTests(unittest.TestCase):
+    @patch("diagnostics.windows_rows")
+    def test_startup_duplicates(self, query):
+        query.return_value = [{"name": "Solo"}, {"name": "App"}, {"name": "APP"}]
+        self.assertEqual([r["copies"] for r in sol.diagnostics.startup()], [2, 2, 1])
+
+    @patch("diagnostics.WINDOWS", True)
+    @patch.dict("os.environ", {"SystemRoot": "C:/Windows"})
+    @patch("diagnostics.subprocess.run")
+    def test_windows_output_and_timeout(self, run):
+        import subprocess
+        d = sol.diagnostics
+        run.return_value.stdout = '[{"name":"Café"}]'.encode("utf-8-sig")
+        self.assertEqual(d.windows_rows(d.STARTUP), [{"name":"Café"}])
+        self.assertIn("-NoProfile", run.call_args.args[0])
+        run.return_value.stdout = b"[]"
+        self.assertEqual(d.windows_rows(d.EVENTS), [])
+        run.side_effect = subprocess.TimeoutExpired("test", 18)
+        self.assertIn("timed out", d.collect(d.startup)["error"])
+
+    @patch("diagnostics.psutil.net_if_addrs", side_effect=PermissionError)
+    @patch("diagnostics.psutil.net_if_stats")
+    @patch("diagnostics.psutil.net_connections")
+    def test_limited_network(self, connections, adapters, addresses):
+        from types import SimpleNamespace
+        adapters.return_value = {"Wi-Fi": SimpleNamespace(isup=True, speed=100)}
+        connections.return_value = [SimpleNamespace(status="ESTABLISHED", raddr="private")]
+        result = sol.diagnostics.network()
+        self.assertFalse(result["families"])
+        self.assertTrue(result["rows"][0]["up"])
+        self.assertEqual(result["tcp"], {"ESTABLISHED": 1})
+        self.assertNotIn("private", json.dumps(result))
+        adapters.side_effect = PermissionError
+        self.assertFalse(sol.diagnostics.network()["links"])
+        connections.side_effect = PermissionError
+        self.assertIsNone(sol.diagnostics.network()["tcp"])
+
+    @unittest.skipUnless(sol.diagnostics.WINDOWS, "Requires Windows PowerShell")
+    def test_windows_live_queries(self):
+        d = sol.diagnostics
+        for record in d.windows_rows(d.EVENTS):
+            sol.event_prompt(record)
+            self.assertIn("time", record)
+            self.assertLessEqual(len(record["message"]), 1500)
+        for record in d.startup():
+            self.assertGreaterEqual(record["copies"], 1)

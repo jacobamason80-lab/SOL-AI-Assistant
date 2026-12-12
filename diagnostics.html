@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SOL · Diagnostics</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --teal: #68ead8;
+      --muted: #abbcd3;
+      --edge: #293952;
+    }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 80% 20%, #141b35, transparent 55%), #080e19;
+      min-height: 100vh;
+      color: #f2f6ff;
+      font:
+        15px/1.5 "Segoe UI",
+        Arial,
+        sans-serif;
+    }
+    main,
+    header div {
+      width: min(1140px, 93%);
+      margin: auto;
+    }
+    header {
+      background: #0c1322;
+      border-bottom: 1px solid var(--edge);
+      padding: 19px 0;
+    }
+    header div,
+    .line,
+    nav,
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header div,
+    .line {
+      justify-content: space-between;
+    }
+    header b {
+      letter-spacing: 4px;
+      font-size: 22px;
+    }
+    a,
+    #status,
+    .accent {
+      color: var(--teal);
+    }
+    a {
+      text-decoration: none;
+    }
+    main {
+      padding: 30px 0;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(28px, 4vw, 38px);
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 21px;
+    }
+    p,
+    small,
+    footer {
+      color: var(--muted);
+    }
+    small {
+      font-size: 13px;
+    }
+    button,
+    input,
+    select {
+      border: 1px solid #364862;
+      color: inherit;
+      background: #19263c;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font:
+        600 14px "Segoe UI",
+        Arial;
+      cursor: pointer;
+    }
+    input {
+      min-width: 0;
+      max-width: 100%;
+      cursor: text;
+      background: #0d1727;
+      font-weight: 400;
+    }
+    button:hover {
+      border-color: var(--teal);
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+    #export,
+    button[aria-pressed="true"] {
+      background: var(--teal);
+      color: #08222b;
+      border-color: transparent;
+    }
+    #summary {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(4, 1fr);
+      margin: 25px 0;
+    }
+    article,
+    section {
+      border: 1px solid var(--edge);
+      background: linear-gradient(120deg, #141f32, #101929);
+      border-radius: 17px;
+      padding: 21px;
+    }
+    article strong {
+      display: block;
+      font-size: 29px;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+    article:first-child strong {
+      color: var(--teal);
+    }
+    article:nth-child(2) strong {
+      color: #bea9ff;
+    }
+    article:nth-child(3) strong {
+      color: #ffbb80;
+    }
+    nav {
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    section p {
+      margin: 8px 0 14px;
+    }
+    .scroll {
+      max-height: 49vh;
+      overflow: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+    th,
+    td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--edge);
+      overflow-wrap: anywhere;
+      vertical-align: top;
+    }
+    th {
+      font-size: 13px;
+      color: var(--muted);
+      background: #18253a;
+      position: sticky;
+      top: 0;
+    }
+    tr:hover {
+      background: #19263c;
+    }
+    footer {
+      margin-top: 18px;
+      font-size: 13px;
+    }
+    details {
+      padding: 13px 0;
+      border-bottom: 1px solid var(--edge);
+    }
+    summary {
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+    details p {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    summary b {
+      color: #ffbc81;
+    }
+    @media (max-width: 730px) {
+      #summary {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      section,
+      article {
+        padding: 13px;
+      }
+      button,
+      input,
+      select {
+        padding: 9px;
+        font-size: 13px;
+      }
+      th,
+      td {
+        padding: 9px 5px;
+        font-size: 12px;
+      }
+      article strong {
+        font-size: 24px;
+      }
+      .tools {
+        gap: 7px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <b>SOL</b><span class="accent">Read-only · Local snapshot</span
+      ><a href="/">Dashboard</a>
+    </div>
+  </header>
+  <main>
+    <div class="line">
+      <div>
+        <h1>Diagnostics</h1>
+        <p id="status" role="status">Collecting local data…</p>
+      </div>
+      <div class="tools">
+        <button id="refresh">Refresh</button
+        ><button id="export" disabled>Export health report</button>
+      </div>
+    </div>
+    <div id="summary"></div>
+    <nav aria-label="Diagnostic views"></nav>
+    <section>
+      <div class="line">
+        <h2 id="heading"></h2>
+        <div class="tools">
+          <input
+            id="search"
+            type="search"
+            placeholder="Filter results"
+            aria-label="Filter results"
+          /><select id="sort" aria-label="Sort processes">
+            <option value="cpu">Highest CPU</option>
+            <option value="mib">Highest RAM</option>
+          </select>
+        </div>
+      </div>
+      <p id="note"></p>
+      <div id="results" class="scroll" tabindex="0"></div>
+    </section>
+    <footer>
+      The health report contains summary counts and resource readings. It
+      excludes raw messages, app names, addresses, and chat.
+    </footer>
+  </main>
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const views = {
+      processes: "Processes",
+      events: "Event logs",
+      startup: "Startup apps",
+      network: "Network",
+    };
+    const severity = ["", "Critical", "Error", "Warning"];
+    let state,
+      active = "processes",
+      loading = false;
+    function add(parent, tag, text) {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      parent.append(el);
+      return el;
+    }
+    for (const [key, label] of Object.entries(views)) {
+      const btn = add($("nav"), "button", label);
+      btn.dataset.key = key;
+      btn.onclick = () => {
+        active = key;
+        $("#search").value = "";
+        render();
+      };
+    }
+    function summary() {
+      const metrics = state.metrics.data,
+        network = state.network.data;
+      const pairs = [
+        ["CPU usage", metrics?.cpu],
+        ["Memory used", metrics?.memory],
+        ["Disk used", metrics?.disk],
+        [
+          "Adapters up",
+          network?.links ? network.rows.filter((x) => x.up).length : null,
+        ],
+      ];
+      $("#summary").replaceChildren();
+      pairs.forEach(([name, value], i) => {
+        const card = add($("#summary"), "article", "");
+        add(card, "small", name);
+        add(card, "strong", value == null ? "—" : value + (i === 3 ? "" : "%"));
+      });
+    }
+    function connectionText(net) {
+      if (net.tcp === null)
+        return "TCP counts unavailable with current permissions";
+      return (
+        "TCP states · " +
+        (Object.entries(net.tcp)
+          .map(([k, v]) => k + " " + v)
+          .join("  /  ") || "None visible")
+      );
+    }
+    function eventRow(item) {
+      const detail = add($("#results"), "details", ""),
+        head = add(detail, "summary", "");
+      add(head, "b", severity[item.level] + " · " + item.id + "  ");
+      head.append(
+        document.createTextNode(
+          item.provider +
+            " · " +
+            item.log +
+            " · " +
+            new Date(item.time).toLocaleString(),
+        ),
+      );
+      add(detail, "p", item.message || "No message available.");
+      const button = add(detail, "button", "Explain with Ollama");
+      const answer = add(detail, "p", "");
+      answer.setAttribute("role", "status");
+      button.onclick = async () => {
+        button.disabled = true;
+        answer.textContent = "Requesting a local explanation…";
+        try {
+          const { id, provider, level, log } = item;
+          const r = await fetch("/event", {
+            method: "POST",
+            headers: { "X-SOL": "1", "Content-Type": "application/json" },
+            body: JSON.stringify({ id, provider, level, log }),
+            signal: AbortSignal.timeout(125000),
+          });
+          if (!r.ok) throw Error();
+          const data = await r.json();
+          answer.textContent = data.model + " · " + data.answer;
+        } catch {
+          answer.textContent =
+            "Explanation unavailable. Check Ollama and your local model. The log remains available.";
+        } finally {
+          button.disabled = false;
+        }
+      };
+    }
+    function render() {
+      const results = $("#results"),
+        note = $("#note");
+      results.replaceChildren();
+      results.scrollTop = 0;
+      for (const button of $("nav").children)
+        button.setAttribute("aria-pressed", button.dataset.key === active);
+      $("#heading").textContent = views[active];
+      $("#sort").hidden = active !== "processes";
+      const part = state?.[active],
+        data = part?.data;
+      $("#search").disabled = !data;
+      $("#sort").disabled = !data;
+      if (!data) {
+        note.textContent =
+          part?.error || (loading ? "Reading snapshot…" : "No data available.");
+        return;
+      }
+      const query = $("#search").value.trim().toLowerCase();
+      const match = (row) => row.join(" ").toLowerCase().includes(query);
+      let headers, rows;
+      if (active === "events") {
+        note.textContent =
+          "Up to 40 recent System and Application warnings or errors. Expand an event to read it. Ollama receives only the provider, ID, log and severity.";
+        const items = data.filter((e) =>
+          match([e.provider, e.log, e.id, e.message, severity[e.level]]),
+        );
+        items.forEach(eventRow);
+        if (!items.length)
+          add(
+            results,
+            "p",
+            query
+              ? "No matching events."
+              : "No recent warnings or errors returned.",
+          );
+        return;
+      }
+      if (active === "processes") {
+        note.textContent =
+          data.rows.length +
+          " visible · " +
+          data.skipped +
+          " skipped. CPU is a short sample across all logical processors. RAM is resident memory.";
+        const k = $("#sort").value;
+        headers = ["Process", "PID", "CPU %", "RAM (MiB)"];
+        rows = [...data.rows]
+          .sort((a, b) => b[k] - a[k])
+          .map((r) => [r.name, r.pid, r.cpu, r.mib]);
+      } else if (active === "startup") {
+        note.textContent =
+          data.length +
+          " startup entries. Repeated names may represent different users. A listing does not prove that an app ran.";
+        headers = ["Name", "Scope", "Review"];
+        rows = data.map((r) => [
+          r.name,
+          r.scope,
+          r.copies > 1 ? r.copies + " entries with this name" : "Single entry",
+        ]);
+      } else {
+        note.textContent =
+          (data.links ? "" : "Adapter status unavailable. ") +
+          (data.families ? "" : "Address types unavailable. ") +
+          connectionText(data) +
+          ". Adapter status alone cannot confirm internet access.";
+        headers = ["Adapter", "Link", "Address types", "Mbps"];
+        rows = data.rows.map((r) => [
+          r.name,
+          r.up ? "Up" : "Down",
+          [r.ipv4 ? "IPv4" : "", r.ipv6 ? "IPv6" : ""].join(" ").trim() || "—",
+          r.speed > 0 ? r.speed : "—",
+        ]);
+      }
+      rows = rows.filter(match);
+      if (!rows.length) {
+        add(results, "p", query ? "No matches." : "No entries returned.");
+        return;
+      }
+      const table = add(results, "table", ""),
+        header = table.createTHead().insertRow();
+      headers.forEach((h) => add(header, "th", h));
+      const body = table.createTBody();
+      for (const row of rows) {
+        const tr = body.insertRow();
+        for (const v of row) add(tr, "td", v);
+      }
+    }
+    $("#sort").onchange = render;
+    $("#search").oninput = render;
+    async function refresh() {
+      if (loading) return;
+      loading = true;
+      $("#refresh").disabled = true;
+      $("#export").disabled = true;
+      $("#status").textContent = "Collecting local data…";
+      if (!state) render();
+      try {
+        const r = await fetch("/diagnostics/snapshot", {
+          headers: { "X-SOL": "1" },
+          signal: AbortSignal.timeout(26000),
+        });
+        if (!r.ok) throw Error();
+        state = await r.json();
+        $("#status").textContent =
+          "Captured " + new Date(state.time).toLocaleString();
+        summary();
+      } catch {
+        $("#status").textContent =
+          "Refresh failed. " +
+          (state
+            ? "Showing " + new Date(state.time).toLocaleString()
+            : "Try again.");
+      } finally {
+        loading = false;
+        $("#refresh").disabled = false;
+        $("#export").disabled = !state;
+        render();
+      }
+    }
+    $("#refresh").onclick = refresh;
+    $("#export").onclick = () => {
+      const m = state.metrics.data,
+        p = state.processes.data,
+        n = state.network.data,
+        e = state.events.data,
+        s = state.startup.data;
+      const lines = ["SOL v0.4 | System health", state.time, ""];
+      if (m) {
+        lines.push(
+          "CPU " +
+            m.cpu +
+            "% | RAM " +
+            m.memory +
+            "% (" +
+            m.available +
+            " GiB available) | Disk " +
+            m.disk +
+            "% (" +
+            m.free +
+            " GiB free)",
+        );
+        const alerts = ["cpu", "memory", "disk"].filter(
+          (k) => m[k] >= (k === "disk" ? 90 : 85),
+        );
+        lines.push(
+          alerts.length
+            ? "Review elevated usage: " + alerts.join(", ")
+            : "No usage thresholds exceeded in this sample.",
+        );
+      } else lines.push("Metrics: " + state.metrics.error);
+      lines.push(
+        "Processes: " +
+          (p
+            ? p.rows.length + " visible, " + p.skipped + " skipped"
+            : state.processes.error),
+      );
+      lines.push(
+        "Startup: " +
+          (s
+            ? s.length +
+              " entries, " +
+              s.filter((r) => r.copies > 1).length +
+              " with repeated names"
+            : state.startup.error),
+      );
+      lines.push(
+        "Recent events: " +
+          (e
+            ? [1, 2, 3]
+                .map(
+                  (i) =>
+                    severity[i] + " " + e.filter((r) => r.level === i).length,
+                )
+                .join(", ") + " (up to 40 records)"
+            : state.events.error),
+      );
+      lines.push(
+        "Network: " +
+          (n
+            ? (n.links
+                ? n.rows.filter((r) => r.up).length +
+                  " of " +
+                  n.rows.length +
+                  " adapters up. "
+                : "Adapter status unavailable. ") + connectionText(n)
+            : state.network.error),
+      );
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(
+        new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }),
+      );
+      link.download = "SOL-health-" + Date.now() + ".txt";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+    };
+    refresh();
+  </script>
+</html>
