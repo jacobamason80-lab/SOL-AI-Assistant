@@ -1,4 +1,5 @@
 """Destructive lifecycle test ONLY for a fresh disposable GitHub Windows runner."""
+from contextlib import closing
 import hashlib
 import http.client
 import json
@@ -75,11 +76,25 @@ def check_upgrade(app, work):
     subprocess.run([sys.executable, "-B", "-c", seed], cwd=old.parent,
                    env=env, check=True, timeout=30)
     exercise(app, work, False)
-    with sqlite3.connect(work / "SOL" / "tickets.sqlite3") as db:
+    with closing(sqlite3.connect(work / "SOL" / "tickets.sqlite3")) as db:
         require(db.execute("SELECT description FROM tickets WHERE id=1").fetchone()
                 == ("From v0.5",), "Original notes lost")
         require(db.execute("PRAGMA integrity_check").fetchone() == ("ok",), "Damaged DB")
     print("Upgrade from v0.5 ticket database passed")
+
+
+def check_shortcut():
+    script = r"""
+    $ErrorActionPreference = 'Stop'
+    $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'SOL Assistant.lnk'
+    if (!(Test-Path -LiteralPath $link)) { throw 'Missing Start shortcut' }
+    $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
+    $app = Join-Path $env:LOCALAPPDATA 'Programs\SOL'
+    if ($shortcut.TargetPath -ne (Join-Path $app 'python.exe')) { throw 'Wrong runtime' }
+    if ($shortcut.Arguments -ne ('-B "' + (Join-Path $app 'sol.py') + '"')) { throw 'Wrong launcher arguments' }
+    """
+    subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
+                   timeout=30, check=True)
 
 
 def main():
@@ -95,6 +110,7 @@ def main():
             subprocess.run([str(PACKAGE), "/S"], check=True, timeout=120)
             for path, sha in manifest.items():
                 require(hashlib.sha256((app / path).read_bytes()).hexdigest() == sha, path)
+            check_shortcut()
             exercise(app, user, create)
             print("Clean launch passed" if create else "Reinstall preserved synthetic ticket")
         upgraded = user / "Upgrade test ü"
@@ -108,7 +124,7 @@ def main():
         require(not app.exists(), "Uninstall incomplete")
         require((user / "SOL" / "tickets.sqlite3").exists(), "Ticket file missing")
         for root in (user, upgraded):
-            with sqlite3.connect(root / "SOL" / "tickets.sqlite3") as db:
+            with closing(sqlite3.connect(root / "SOL" / "tickets.sqlite3")) as db:
                 require(db.execute("SELECT title FROM tickets WHERE id=1").fetchone()
                         == ("Synthetic upgrade check",), "Lost ticket after uninstall")
         print("Uninstall preserved separate ticket file")
