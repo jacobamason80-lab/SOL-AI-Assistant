@@ -1,6 +1,6 @@
 # SOL · Systems Operations Liaison
 
-A local PC dashboard for investigating slowdowns. Version 0.4 uses Python and psutil to sample the computer running SOL about every two seconds. It opens in a browser and works without AI.
+A local PC dashboard for investigating slowdowns. Version 0.5 uses Python and psutil to sample the computer running SOL about every two seconds. It opens in a browser and works without AI.
 
 ## Start on Windows
 
@@ -26,6 +26,19 @@ Watch the chart for 30 seconds, open a large app, and compare CPU and memory bef
 - The chart fills from the right as samples arrive. Refreshing clears the history.
 - Storage covers the drive containing your home folder. On Linux this is the root filesystem.
 - Built-in tips use simple thresholds of 85% CPU, 85% memory and 90% storage used. A single high reading does not establish a cause.
+
+## Version 0.5 · Local help desk
+
+Choose **Help desk** on the dashboard, then **New ticket**. Enter a title, describe the issue and select Low, Normal, High or Urgent. Select the ticket in the queue to edit it. Choose Open, In progress, Waiting or Resolved. Resolution notes are required for Resolved. Reopen a ticket by changing its status to Open.
+
+Search by ID, title, description or resolution notes. Select a status count to filter the queue, or combine the status and priority menus. Counts cover all tickets. **Refresh** loads changes from other tabs. If another tab saved first, copy your unsaved edits, cancel, refresh and reopen the ticket. SOL checks revisions to prevent stale edits from overwriting newer ones.
+
+### Local data and upgrades
+
+- Windows uses `%LOCALAPPDATA%\SOL\tickets.sqlite3`.
+- Linux and macOS use `$XDG_DATA_HOME/SOL/tickets.sqlite3` or `~/.local/share/SOL/tickets.sqlite3`.
+- The database is separate from the app folder. Keep the same OS account and data path when upgrading. Stop SOL before copying the entire SOL data directory for backup. Protect backups and keep them outside Git.
+- Ticket contents stay on the computer and are excluded from AI prompts and health reports. SQLite data is not encrypted by SOL. Avoid credentials and sensitive personal information. This is a single-user local queue with no sign-in. Do not expose the server on a network or use it on an untrusted shared computer.
 
 ## Version 0.4 · Diagnostics
 

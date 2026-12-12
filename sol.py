@@ -11,6 +11,7 @@ from pathlib import Path
 import psutil
 
 import diagnostics
+import tickets
 
 PAGE = Path(__file__).with_name("index.html")
 GIB = 1024**3
@@ -175,8 +176,12 @@ class Dashboard(BaseHTTPRequestHandler):
             return self.reply(200, PAGE.read_bytes())
         if self.command == "GET" and self.path == "/diagnostics":
             return self.reply(200, PAGE.with_name("diagnostics.html").read_bytes())
+        if self.command == "GET" and self.path == "/helpdesk":
+            return self.reply(200, PAGE.with_name("helpdesk.html").read_bytes())
         if self.headers.get("X-SOL") != "1":
             return self.reply(403, {})
+        if self.path == "/tickets":
+            return tickets.handle(self)
         if self.command == "GET" and self.path == "/metrics":
             try:
                 data = snapshot()

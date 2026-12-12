@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOL · Help desk</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --mint: #68ead8;
+      --line: #2a3851;
+      --soft: #aebdd4;
+    }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 80% 15%, #171e38, transparent 55%), #080e19;
+      min-height: 100vh;
+      color: #f1f6ff;
+      font:
+        15px/1.5 "Segoe UI",
+        Arial,
+        sans-serif;
+    }
+    main,
+    nav {
+      width: min(1080px, 93%);
+      margin: auto;
+    }
+    header {
+      background: #0c1322;
+      border-bottom: 1px solid var(--line);
+    }
+    nav,
+    .row,
+    .actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    nav,
+    .row {
+      justify-content: space-between;
+    }
+    nav {
+      height: 70px;
+    }
+    nav strong {
+      letter-spacing: 4px;
+      font-size: 22px;
+    }
+    a {
+      color: var(--mint);
+      text-decoration: none;
+    }
+    main {
+      padding: 32px 0;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 36px;
+      letter-spacing: -1px;
+    }
+    p,
+    small,
+    footer {
+      color: var(--soft);
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      border: 1px solid #354762;
+      border-radius: 10px;
+      background: #0a1323;
+      color: inherit;
+      padding: 10px 14px;
+      min-width: 0;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button {
+      background: #192840;
+      font-weight: 600;
+    }
+    button:hover {
+      border-color: var(--mint);
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+    .primary {
+      background: var(--mint);
+      color: #09232a;
+      border-color: transparent;
+    }
+    .primary:hover {
+      background: #99fff2;
+    }
+    #stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 22px 0;
+    }
+    #stats button {
+      text-align: left;
+      padding: 17px;
+      background: linear-gradient(130deg, #17243b, #101a2c);
+      color: var(--soft);
+    }
+    #stats button[aria-pressed="true"] {
+      border-color: var(--mint);
+    }
+    #stats b {
+      display: block;
+      font-size: 27px;
+      color: var(--color);
+    }
+    section,
+    dialog {
+      background: #101a2b;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      padding: 22px;
+      color: inherit;
+    }
+    #search {
+      flex: 1;
+      min-width: 180px;
+    }
+    #notice {
+      margin: 16px 0 8px;
+      color: var(--soft);
+      font-size: 14px;
+    }
+    .ticket {
+      border: none;
+      border-top: 1px solid var(--line);
+      border-radius: 0;
+      background: none;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 65px 1fr 100px 120px 160px;
+      gap: 10px;
+      text-align: left;
+      align-items: center;
+      padding: 17px 6px;
+      font-size: 14px;
+      font-weight: 400;
+    }
+    .ticket:hover {
+      background: #192940;
+    }
+    .ticket strong {
+      overflow-wrap: anywhere;
+      font-size: 15px;
+    }
+    .ticket small {
+      font-size: 13px;
+    }
+    #empty {
+      text-align: center;
+      padding: 38px 0;
+    }
+    #empty h2 {
+      font-size: 19px;
+      margin-bottom: 8px;
+    }
+    footer {
+      font-size: 13px;
+      margin-top: 14px;
+    }
+    dialog {
+      width: min(560px, 96%);
+      max-height: 94dvh;
+    }
+    dialog::backdrop {
+      background: #030817be;
+      backdrop-filter: blur(3px);
+    }
+    label {
+      display: grid;
+      gap: 6px;
+      margin: 13px 0;
+      font-weight: 600;
+    }
+    label input,
+    label select,
+    textarea {
+      font-weight: 400;
+      resize: vertical;
+      width: 100%;
+    }
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .fields label {
+      margin: 0;
+    }
+    #error {
+      color: #ffb0a4;
+      margin: 8px 0;
+    }
+    @media (max-width: 760px) {
+      #stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .ticket {
+        grid-template-columns: 1fr 1fr;
+        gap: 5px;
+      }
+      .ticket strong,
+      .ticket small:last-child {
+        grid-column: 1/-1;
+      }
+      section,
+      dialog {
+        padding: 14px;
+      }
+      #search {
+        flex-basis: 100%;
+      }
+      .actions select {
+        flex: 1;
+        max-width: 100%;
+      }
+      .fields {
+        gap: 6px;
+      }
+      label select {
+        padding: 9px 5px;
+      }
+    }
+  </style>
+  <header>
+    <nav><strong>SOL</strong><a href="/">Dashboard</a></nav>
+  </header>
+  <main>
+    <div class="row">
+      <div>
+        <h1>Help desk</h1>
+        <p>Track issues from first report to resolution.</p>
+      </div>
+      <button class="primary" id="new">+ New ticket</button>
+    </div>
+    <div id="stats"></div>
+    <section>
+      <div class="actions">
+        <input
+          type="search"
+          id="search"
+          aria-label="Search tickets"
+          placeholder="Search ID, title, description or notes"
+        /><select id="filter" aria-label="Filter status">
+          <option value="">All statuses</option></select
+        ><select id="priorityFilter" aria-label="Filter priority">
+          <option value="">All priorities</option></select
+        ><button id="refresh">Refresh</button>
+      </div>
+      <div id="notice" role="status"></div>
+      <div id="list"></div>
+      <div id="empty" hidden>
+        <h2></h2>
+        <p></p>
+      </div>
+    </section>
+    <footer>
+      SOL v0.5 · Saved on this computer for the current OS user. Keep passwords
+      and credentials out of tickets.
+    </footer>
+  </main>
+  <dialog aria-labelledby="heading">
+    <form autocomplete="off">
+      <h2 id="heading"></h2>
+      <small id="dates"></small>
+      <label
+        >Title<input name="title" maxlength="140" required autofocus
+      /></label>
+      <label
+        >Description<textarea
+          name="description"
+          maxlength="5000"
+          rows="4"
+          placeholder="What happened? Who is affected?"
+        ></textarea>
+      </label>
+      <div class="fields">
+        <label>Priority<select name="priority"></select></label
+        ><label>Status<select name="status"></select></label>
+      </div>
+      <label
+        >Resolution notes<textarea
+          name="resolution"
+          maxlength="5000"
+          rows="3"
+          placeholder="Record the fix and how you verified it."
+        ></textarea>
+      </label>
+      <p id="error" role="alert"></p>
+      <div class="row">
+        <button id="cancel" type="button">Cancel</button
+        ><button class="primary" id="submit">Save ticket</button>
+      </div>
+    </form>
+  </dialog>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      form = $("form"),
+      modal = $("dialog"),
+      fields = form.elements;
+    const colors = {
+      Open: "#73bcff",
+      "In progress": "#bfaaff",
+      Waiting: "#ffbe76",
+      Resolved: "#68ead8",
+    };
+    const priorities = {
+      Low: "#afc1da",
+      Normal: "#c8d7ec",
+      High: "#ffbf72",
+      Urgent: "#ff998f",
+    };
+    for (const s of Object.keys(colors))
+      for (const select of [fields.status, $("#filter")])
+        select.add(new Option(s, s));
+    for (const p of Object.keys(priorities))
+      for (const select of [fields.priority, $("#priorityFilter")])
+        select.add(new Option(p, p));
+    let tickets = [],
+      current = null,
+      loaded = false;
+    function add(parent, tag, text) {
+      const e = document.createElement(tag);
+      e.textContent = text;
+      parent.append(e);
+      return e;
+    }
+    function draw(message = "") {
+      const query = $("#search").value.trim().toLowerCase(),
+        status = $("#filter").value,
+        priority = $("#priorityFilter").value;
+      $("#stats").replaceChildren();
+      for (const [key, color] of Object.entries(colors)) {
+        const button = add($("#stats"), "button", key);
+        button.style.setProperty("--color", color);
+        button.setAttribute("aria-pressed", key === status);
+        add(button, "b", tickets.filter((t) => t.status === key).length);
+        button.onclick = () => {
+          $("#filter").value = key === status ? "" : key;
+          draw();
+        };
+      }
+      const visible = tickets.filter(
+        (t) =>
+          (!status || status === t.status) &&
+          (!priority || priority === t.priority) &&
+          ["#" + t.id, t.title, t.description, t.resolution].some((v) =>
+            v.toLowerCase().includes(query),
+          ),
+      );
+      $("#list").replaceChildren();
+      for (const t of visible) {
+        const line = add($("#list"), "button", "");
+        line.className = "ticket";
+        line.onclick = () => edit(t);
+        add(line, "small", "#" + t.id);
+        add(line, "strong", t.title);
+        add(line, "span", t.priority).style.color = priorities[t.priority];
+        add(line, "span", t.status).style.color = colors[t.status];
+        add(
+          line,
+          "small",
+          new Date(t.updated).toLocaleString(undefined, {
+            dateStyle: "short",
+            timeStyle: "short",
+          }),
+        );
+      }
+      $("#notice").textContent =
+        message +
+        (loaded
+          ? visible.length +
+            " of " +
+            tickets.length +
+            " tickets · Recently updated first"
+          : "");
+      $("#empty").hidden = visible.length > 0 || !loaded;
+      $("#empty h2").textContent = tickets.length
+        ? "No matching tickets"
+        : "Your queue is empty";
+      $("#empty p").textContent = tickets.length
+        ? "Try another search or change the filters."
+        : "Choose New ticket to log your first issue.";
+    }
+    async function api(data) {
+      const options = {
+        headers: { "X-SOL": "1" },
+        signal: AbortSignal.timeout(12000),
+      };
+      if (data) {
+        options.method = "POST";
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(data);
+      }
+      const response = await fetch("/tickets", options),
+        result = await response.json();
+      if (!response.ok)
+        throw Error(result.error || "Unable to access tickets.");
+      return result;
+    }
+    async function refresh() {
+      $("#refresh").disabled = $("#new").disabled = true;
+      $("#list").inert = true;
+      try {
+        tickets = await api();
+        loaded = true;
+        draw();
+      } catch (e) {
+        $("#notice").textContent = e.message + " Refresh to retry.";
+      } finally {
+        $("#refresh").disabled = $("#new").disabled = false;
+        $("#list").inert = false;
+      }
+    }
+    function edit(ticket) {
+      current = ticket;
+      form.reset();
+      for (const key of [
+        "title",
+        "description",
+        "resolution",
+        "priority",
+        "status",
+      ])
+        fields[key].value = ticket[key] || "";
+      $("#heading").textContent = ticket.id
+        ? "Edit ticket #" + ticket.id
+        : "New ticket";
+      $("#dates").textContent = ticket.id
+        ? "Created " + new Date(ticket.created).toLocaleString()
+        : "Priority and status can be changed later.";
+      $("#error").textContent = "";
+      modal.showModal();
+    }
+    $("#new").onclick = () => edit({ status: "Open", priority: "Normal" });
+    $("#cancel").onclick = () => modal.close();
+    modal.oncancel = (e) => {
+      if ($("#submit").disabled) e.preventDefault();
+    };
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      if ($("#submit").disabled) return;
+      const data = Object.fromEntries(new FormData(form));
+      if (current.id) {
+        data.id = current.id;
+        data.revision = current.revision;
+      }
+      $("#submit").disabled = $("#cancel").disabled = true;
+      try {
+        const saved = await api(data);
+        tickets = [saved, ...tickets.filter((t) => t.id !== saved.id)];
+        loaded = true;
+        modal.close();
+        $("#filter").value =
+          $("#priorityFilter").value =
+          $("#search").value =
+            "";
+        draw("Saved #" + saved.id + " · ");
+      } catch (e) {
+        $("#error").textContent = e.message;
+      } finally {
+        $("#submit").disabled = $("#cancel").disabled = false;
+      }
+    };
+    $("#refresh").onclick = refresh;
+    for (const e of [$("#filter"), $("#priorityFilter"), $("#search")])
+      e.oninput = () => draw();
+    refresh();
+  </script>
+</html>
