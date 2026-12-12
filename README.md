@@ -1,6 +1,6 @@
 # SOL · Systems Operations Liaison
 
-A local PC dashboard for investigating slowdowns. Version 0.1 uses Python and psutil to sample the computer running SOL about every two seconds. It opens in a browser and works without AI.
+A local PC dashboard for investigating slowdowns. Version 0.2 uses Python and psutil to sample the computer running SOL about every two seconds. It opens in a browser and works without AI.
 
 ## Start on Windows
 
@@ -36,3 +36,9 @@ SOL sends five numbers to 127.0.0.1 on port 11434 — CPU, memory and storage us
 ## Development
 
 Run `python -m unittest -v` with the environment activated. Tests cover live metrics, the dashboard, request restrictions, and simulated model responses and failures. The HTTP server binds to IPv4 loopback on a temporary port. Keep it local. It has no user authentication.
+
+## Version 0.2 · Dashboard controls
+
+The dark interface uses teal for CPU, violet for memory and amber for storage. The animated sphere in **SOL insights** shows monitoring status. It turns violet during a request for an AI explanation. Its shape is decorative and does not measure resource usage.
+
+Select **Pause core** to stop rotation without stopping data collection. **Play core** resumes it. SOL starts paused if the operating system requests reduced motion. Animation also stops while the tab or core is out of view.
