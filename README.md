@@ -1,6 +1,6 @@
 # SOL · Systems Operations Liaison
 
-A local PC dashboard for investigating slowdowns. Version 0.2 uses Python and psutil to sample the computer running SOL about every two seconds. It opens in a browser and works without AI.
+A local PC dashboard for investigating slowdowns. Version 0.3 uses Python and psutil to sample the computer running SOL about every two seconds. It opens in a browser and works without AI.
 
 ## Start on Windows
 
@@ -27,11 +27,20 @@ Watch the chart for 30 seconds, open a large app, and compare CPU and memory bef
 - Storage covers the drive containing your home folder. On Linux this is the root filesystem.
 - Built-in tips use simple thresholds of 85% CPU, 85% memory and 90% storage used. A single high reading does not establish a cause.
 
+## Version 0.3 · Ask SOL
+
+Click **Ask SOL**. Choose a suggested question or type one and press Enter. Shift+Enter inserts a line break. Try “Why is my PC slow?” and then “How do I check that in Windows?” The second question uses the earlier conversation when Ollama is available.
+
+- For conversational replies, run Ollama with a local chat model installed. SOL uses the first eligible model. If it cannot answer, SOL displays labeled built-in tips for performance, memory, disk and Wi-Fi. These tips have no conversation memory.
+- Each chat request includes a fresh sample, your question (up to 800 characters), and up to four previous successful exchanges. Leave out passwords, tokens and sensitive details.
+- Closing the chat keeps it in this tab. **Clear chat** removes the transcript and discards pending replies. Ollama may finish a request already sent. Reloading also clears the conversation. SOL does not write the transcript to disk or include it in exported reports.
+- SOL cannot inspect individual apps or network traffic. Wi-Fi advice is general. Verify suggestions before changing settings.
+
 ## Optional AI
 
 Start Ollama on the same machine with a locally installed general-purpose text model. Select **Explain with local AI**. SOL asks the first eligible model for a short explanation of a fresh sample. It skips models labeled as cloud or marked remote. Use a local-only Ollama configuration if offline operation is important.
 
-SOL sends five numbers to 127.0.0.1 on port 11434 — CPU, memory and storage usage percentages, available RAM and free disk space. Responses are displayed as text. SOL never runs model-generated commands. Check suggestions against your own measurements.
+For both chat and explanations, SOL sends five measurements to 127.0.0.1 on port 11434 — CPU, memory and storage usage percentages, available RAM and free disk space. Responses are displayed as text. SOL never runs model-generated commands. Check suggestions against your own measurements.
 
 ## Development
 

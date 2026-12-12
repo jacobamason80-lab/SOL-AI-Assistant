@@ -387,6 +387,130 @@
         transition: none;
       }
     }
+    #open,
+    #send {
+      background: var(--accent);
+      color: #081d29;
+      justify-content: center;
+    }
+    #open {
+      width: 100%;
+      margin-top: auto;
+    }
+    #open:hover,
+    #send:hover {
+      background: #9ef6ef;
+    }
+    #ai {
+      margin-top: 0;
+      background: #1b2c40;
+      color: var(--ink);
+    }
+    #ai:hover {
+      background: #283955;
+    }
+    dialog {
+      margin: auto 0 auto auto;
+      box-sizing: border-box;
+      border: none;
+      border-left: 1px solid #354263;
+      background: #10192b;
+      color: var(--ink);
+      padding: 24px;
+      width: min(500px, 100vw);
+      height: 100dvh;
+      max-height: none;
+      max-width: none;
+    }
+    dialog[open] {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    body:has(dialog[open]) {
+      overflow: hidden;
+    }
+    dialog::backdrop {
+      background: #03081596;
+      backdrop-filter: blur(3px);
+    }
+    #readings {
+      color: var(--accent);
+      font-size: 13px;
+    }
+    #log {
+      flex: 1;
+      min-height: 95px;
+      overflow: auto;
+      padding: 4px 8px 4px 0;
+    }
+    #log:empty:before {
+      content: "Ask about a slowdown, your current readings or a troubleshooting step. SOL can use the last four exchanges for follow-ups.";
+      color: #adbbcf;
+      display: block;
+      padding: 20px 0;
+    }
+    #log p {
+      color: var(--ink);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: #1a2940;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      width: fit-content;
+      max-width: 95%;
+    }
+    #log .user {
+      margin-left: auto;
+      background: #144044;
+    }
+    #log strong {
+      display: block;
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+    #choices,
+    form {
+      display: flex;
+      gap: 8px;
+    }
+    #choices {
+      flex-wrap: wrap;
+    }
+    #choices button,
+    #clear,
+    #close {
+      font-size: 12px;
+      padding: 7px 10px;
+    }
+    #clear {
+      flex-shrink: 0;
+    }
+    textarea {
+      min-width: 0;
+      flex: 1;
+      resize: none;
+      border-radius: 10px;
+      background: #09101d;
+      color: white;
+      border: 1px solid #465979;
+      padding: 12px;
+      font: inherit;
+    }
+    textarea::placeholder,
+    dialog small {
+      color: #abbad1;
+    }
+    @media (max-width: 500px) {
+      dialog {
+        padding: 15px;
+      }
+      dialog[open] {
+        gap: 10px;
+      }
+    }
   </style>
   <header>
     <nav>
@@ -443,15 +567,47 @@
         <div id="phase">Waiting for data</div>
         <p id="tip">Waiting for the first reading.</p>
         <p id="answer" role="status"></p>
-        <button id="ai" disabled>Explain with local AI</button>
-        <small>Optional · Uses a model in Ollama on this computer.</small>
+        <button id="open">Ask SOL ↗</button
+        ><button id="ai" disabled>Explain with local AI</button>
+        <small>Local Ollama · Basic tips work offline.</small>
       </article>
     </div>
     <footer class="row">
       <span id="stamp">Waiting for data</span
-      ><span>SOL v0.2 &nbsp; / &nbsp; Local session</span>
+      ><span>SOL v0.3 &nbsp; / &nbsp; Local session</span>
     </footer>
   </main>
+  <dialog id="chat" aria-labelledby="title">
+    <div class="row">
+      <div class="label">
+        <span class="sun"></span>
+        <h2 id="title">Ask SOL</h2>
+      </div>
+      <button id="close" aria-label="Close chat">✕</button>
+    </div>
+    <p id="readings"></p>
+    <div id="log" role="log" aria-label="Conversation" tabindex="0"></div>
+    <div id="choices">
+      <button>Why is my PC slow?</button><button>Explain memory usage</button
+      ><button>Help with Wi-Fi</button>
+    </div>
+    <form id="compose">
+      <textarea
+        id="question"
+        maxlength="800"
+        rows="2"
+        aria-label="Question for SOL"
+        placeholder="Ask about this computer…"
+        autofocus
+      ></textarea>
+      <button id="send" disabled>Send</button>
+    </form>
+    <div class="row">
+      <small id="notice" role="status"
+        >Local Ollama · Leave out passwords and private data.</small
+      ><button id="clear">Clear chat</button>
+    </div>
+  </dialog>
   <script>
     const $ = (s) => document.querySelector(s);
     const cards = [
@@ -690,8 +846,12 @@
     }).observe(orb);
     new ResizeObserver(paint).observe(orb);
     function phase() {
+      readings();
+      updateControls();
       $("#phase").textContent = busy
-        ? "Analyzing sample"
+        ? request
+          ? "Thinking"
+          : "Analyzing sample"
         : latest
           ? "Monitoring"
           : "Waiting for data";
@@ -745,6 +905,147 @@
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
+    const chatPanel = $("#chat"),
+      question = $("#question"),
+      log = $("#log"),
+      notice = $("#notice");
+    const privacy = notice.textContent;
+    let historyTurns = [],
+      request = null;
+    function readings() {
+      $("#readings").textContent = latest
+        ? "CPU " +
+          latest.cpu +
+          "%   ·   Memory " +
+          latest.memory +
+          "%   ·   Storage " +
+          latest.disk +
+          "%"
+        : "No current readings";
+    }
+    $("#open").onclick = () => {
+      readings();
+      chatPanel.showModal();
+      question.focus();
+    };
+    $("#close").onclick = () => chatPanel.close();
+    function updateControls() {
+      $("#send").disabled = !!request || busy || !question.value.trim();
+      $("#choices")
+        .querySelectorAll("button")
+        .forEach((b) => (b.disabled = !!request || busy));
+    }
+    question.oninput = updateControls;
+    question.onkeydown = (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        $("#compose").requestSubmit();
+      }
+    };
+    function bubble(label, content, kind) {
+      const line = document.createElement("p"),
+        name = document.createElement("strong");
+      name.textContent = label;
+      line.className = kind;
+      line.append(name, document.createTextNode(content));
+      log.append(line);
+      log.scrollTop = log.scrollHeight;
+    }
+    function offlineTip(text) {
+      if (/wi-?fi|network|internet|connection/i.test(text))
+        return "Check whether another device on this Wi-Fi can open the same site. If it can, start with the connection settings on this PC. SOL cannot measure your network.";
+      if (!latest)
+        return "No current sample. Check that the SOL terminal is still running.";
+      if (/memory|ram\b/i.test(text))
+        return (
+          latest.available +
+          " GiB of RAM is available. Sort apps by memory in your system monitor and compare usage before and after closing an unused app."
+        );
+      if (/disk|space|storage/i.test(text))
+        return (
+          latest.free +
+          " GiB of disk space is free. Check storage settings for the largest categories."
+        );
+      if (/cpu|performance|slow|processor/i.test(text))
+        return (
+          "CPU is at " +
+          latest.cpu +
+          "%. Watch the graph for a minute while reproducing the slowdown. " +
+          $("#tip").textContent
+        );
+      return "I can offer basic tips on CPU, memory, storage or Wi-Fi. For other questions and follow-ups, start Ollama with a local chat model.";
+    }
+    function finishChat() {
+      request = null;
+      busy = false;
+      phase();
+      updateControls();
+      $("#ai").disabled = !latest;
+    }
+    $("#clear").onclick = () => {
+      if (request) {
+        request.abort();
+        finishChat();
+      }
+      historyTurns = [];
+      log.replaceChildren();
+      question.value = "";
+      notice.textContent = privacy;
+      updateControls();
+      question.focus();
+    };
+    async function ask(text) {
+      if (!text || busy) return;
+      const run = new AbortController();
+      request = run;
+      busy = true;
+      phase();
+      $("#ai").disabled = true;
+      updateControls();
+      bubble("You", text, "user");
+      const messages = [...historyTurns, { role: "user", content: text }];
+      notice.textContent = "Waiting for Ollama… Clear chat to cancel.";
+      const timer = setTimeout(() => run.abort(), 125000);
+      try {
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-SOL": "1" },
+          body: JSON.stringify({ messages }),
+          signal: run.signal,
+        });
+        if (!response.ok) throw Error();
+        const result = await response.json();
+        if (request !== run) return;
+        bubble("SOL · " + result.model, result.answer, "assistantReply");
+        historyTurns = [
+          ...messages,
+          { role: "assistant", content: result.answer.slice(0, 2000) },
+        ].slice(-8);
+        notice.textContent = privacy;
+      } catch {
+        if (request !== run) return;
+        bubble("Built-in tip · AI unavailable", offlineTip(text), "fallback");
+        notice.textContent =
+          "Check Ollama and your local chat model. Built-in tips have no chat memory.";
+      } finally {
+        clearTimeout(timer);
+        if (request === run) {
+          finishChat();
+          if (chatPanel.open) question.focus();
+        }
+      }
+    }
+    $("#compose").onsubmit = (e) => {
+      e.preventDefault();
+      const text = question.value.trim();
+      if (!text || busy) return;
+      question.value = "";
+      ask(text);
+    };
+    $("#choices").onclick = (e) => {
+      if (e.target.matches("button")) ask(e.target.textContent);
+    };
+
     poll();
   </script>
 </html>

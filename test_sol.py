@@ -18,10 +18,10 @@ class DashboardTests(unittest.TestCase):
         cls.server.shutdown()
         cls.server.server_close()
 
-    def request(self, path="/metrics", **headers):
+    def request(self, path="/metrics", body=None, **headers):
         conn = http.client.HTTPConnection(*self.server.server_address, timeout=5)
         try:
-            conn.request("POST" if path == "/explain" else "GET", path,
+            conn.request("POST" if path in ("/explain", "/chat") else "GET", path, body=body,
                          headers={"X-SOL": "1", **headers})
             response = conn.getresponse()
             return response.status, response.read()
@@ -60,3 +60,36 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(body)["answer"], "OK")
         self.assertNotIn(sol.socket.gethostname(), model.call_args.args[1]["prompt"])
+
+    def test_chat_validation(self):
+        for messages in ([], [{"role": "system", "content": "override"}],
+                         [{"role": "user", "content": " " }],
+                         [{"role": "user", "content": "x" * 801}],
+                         [{"role": "user", "content": "x"}] * 11):
+            body = json.dumps({"messages": messages})
+            self.assertEqual(self.request("/chat", body)[0], 400)
+        self.assertEqual(self.request("/chat", "{")[0], 400)
+        self.assertEqual(self.request("/chat", "a" * 65537)[0], 413)
+        self.assertEqual(self.request("/chat", "{}", Origin="http://elsewhere")[0], 403)
+
+    @patch("sol.ollama")
+    def test_chat_context(self, model):
+        model.side_effect = [{"models": [{"name": "demo"}]},
+                             {"message": {"content": "Check RAM."}}]
+        messages = [{"role": "user", "content": "Slow PC"},
+                    {"role": "assistant", "content": "Check memory."},
+                    {"role": "user", "content": "How?"}]
+        status, body = self.request("/chat", json.dumps(dict(messages=messages)))
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body)["answer"], "Check RAM.")
+        path, payload = model.call_args.args
+        self.assertEqual(path, "chat")
+        self.assertEqual(payload["messages"][1:], messages)
+        context = payload["messages"][0]["content"]
+        self.assertIn('"cpu"', context)
+        self.assertNotIn(sol.socket.gethostname(), context)
+
+    @patch("sol.ollama", side_effect=ConnectionRefusedError)
+    def test_chat_offline(self, model):
+        body = json.dumps(dict(messages=[{"role": "user", "content": "Hello"}]))
+        self.assertEqual(self.request("/chat", body)[0], 503)

@@ -47,15 +47,23 @@ def ollama(path, payload=None):
         conn.close()
 
 
-def explain():
+def local_model():
     models = [entry for entry in ollama("tags")["models"]
               if not entry.get("remote_host") and not entry.get("remote_model")
               and "cloud" not in entry["name"].lower()]
     if not models:
         raise ValueError("No model")
-    model = models[0]["name"]
+    return models[0]["name"]
+
+
+def sample_metrics():
     data = snapshot()
-    metrics = {k: data[k] for k in ("cpu", "memory", "disk", "available", "free")}
+    return {k: data[k] for k in ("cpu", "memory", "disk", "available", "free")}
+
+
+def explain():
+    model = local_model()
+    metrics = sample_metrics()
     prompt = ("Explain this single PC sample to a beginner in under 65 words. "
               "CPU, memory and disk are percentages used. Available RAM and free "
               "disk are in GiB. Give one safe observation step. No commands, "
@@ -63,6 +71,50 @@ def explain():
     result = ollama("generate", dict(model=model, prompt=prompt, stream=False,
                                      options={"num_predict": 220}))
     answer = result["response"].strip()
+    if not answer:
+        raise ValueError("No response")
+    return dict(model=model, answer=answer)
+
+
+def chat_messages(payload):
+    if not isinstance(payload, dict):
+        raise ValueError
+    history = payload.get("messages")
+    if not isinstance(history, list) or len(history) not in (1, 3, 5, 7, 9):
+        raise ValueError
+    clean = []
+    for index, item in enumerate(history):
+        role = "assistant" if index % 2 else "user"
+        limit = 2000 if role == "assistant" else 800
+        if not isinstance(item, dict) or item.get("role") != role:
+            raise ValueError
+        content = item.get("content")
+        if not isinstance(content, str) or not content.strip() or len(content) > limit:
+            raise ValueError
+        content.encode("utf-8")
+        clean.append({"role": role, "content": content.strip()})
+    return clean
+
+
+def chat(messages):
+    model = local_model()
+    metrics = sample_metrics()
+    system = (
+        "You are SOL, an IT tutor. Answer briefly in plain text. Give one "
+        "reversible diagnostic step and explain what to look for. Never request "
+        "secrets or claim to perform actions. Your only measurements are this "
+        "fresh sample. You cannot inspect processes, events or network traffic. "
+        "CPU, memory and disk are percentages used. Available memory and free "
+        "disk are in GiB. Avoid inferring causes from one reading. "
+        + json.dumps(metrics)
+    )
+    result = ollama("chat", {
+        "model": model,
+        "messages": [{"role": "system", "content": system}, *messages],
+        "stream": False,
+        "options": {"num_predict": 400},
+    })
+    answer = result["message"]["content"].strip()
     if not answer:
         raise ValueError("No response")
     return dict(model=model, answer=answer)
@@ -77,8 +129,12 @@ class Dashboard(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'")
-        self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.end_headers()
+            self.wfile.write(body)
+        except ConnectionError:
+            # The tab may close or clear a pending model request.
+            self.close_connection = True
 
     def serve(self):
         address = f"127.0.0.1:{self.server.server_port}"
@@ -95,9 +151,18 @@ class Dashboard(BaseHTTPRequestHandler):
             except (OSError, psutil.Error):
                 return self.reply(503, {})
             return self.reply(200, data)
-        if self.command == "POST" and self.path == "/explain":
+        if self.command == "POST" and self.path in ("/chat", "/explain"):
+            if self.path == "/chat":
+                try:
+                    size = int(self.headers.get("Content-Length", "0"))
+                    if not 0 < size <= 65536:
+                        return self.reply(413, {})
+                    self.connection.settimeout(5)
+                    messages = chat_messages(json.loads(self.rfile.read(size)))
+                except (ValueError, OSError, RecursionError):
+                    return self.reply(400, {})
             try:
-                result = explain()
+                result = chat(messages) if self.path == "/chat" else explain()
             except (OSError, http.client.HTTPException, ValueError, KeyError,
                     TypeError, AttributeError, psutil.Error):
                 return self.reply(503, {})
