@@ -54,3 +54,9 @@
 - Resumed 04:09:44, revised deadline 04:46:19 if uninterrupted. Confirmed main cee7127 differs from dc37d92 only in REVIEW.md. Run 49060407336 remains successful with the same available artifact digest. Isolated Linux source rerun passed 26 tests with the native Windows test skipped.
 - 04:10:12–04:15:06 · 16 passes with simulated Windows collectors using real 18 s subprocess timeouts on Linux. Alternated startup and event failures, permission denial and valid Unicode fixtures. Verified inaccessible process counting, unavailable TCP data, partial results and case-insensitive duplicate startup names. 272 overlapping snapshots returned 409 as designed while 272 metrics calls succeeded. The lock released and a fresh snapshot succeeded after every timeout. Live Windows happy path remains covered by the packaged job.
 - **04:09:44–04:15:06 credited 5m22s. Cumulative 28m47s, remaining 31m13s.** Sign-off pending.
+
+### 2026-12-13 UTC · Check crash recovery and backup restoration across 192 isolated launches
+
+- 04:15:31 resumed after excluding checkpoint overhead. Earliest finish 04:46:44. Prepared a Linux subprocess harness with no browser and a temporary Unicode data path. Inspected dialog names, input labels, live status, chart alternative, focus and motion controls.
+- 04:15:55–04:21:04 · 60 cycles, 192 launches, 120 forced stops of disposable SOL children. Stopped each first process while an edit waited behind a real SQLite write lock, then stopped the second immediately after it acknowledged the retried edit. Reopened and verified every field and revision, refused stale edits and completed a third edit after releasing the lock. All 180 primary integrity checks and 12 closed-folder backup restorations passed. No user profile touched. Linux launch p95 to loopback URL 99 ms. This covers process exits around a transaction, not sudden hardware power loss.
+- **04:15:31–04:21:04 credited 5m33s. Cumulative 34m20s, remaining 25m40s.** Sign-off pending.
