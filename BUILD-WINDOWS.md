@@ -23,7 +23,20 @@ Builds are repeatable from the specified inputs. Timestamps and NSIS distributio
 
 Open [Windows installer builds](https://github.com/jacobamason80-lab/SOL-AI-Assistant/actions/workflows/windows.yml). Choose a successful run for the required revision. The private artifact contains the installer, payload manifest, SHA-256 list and REVISION.txt. The workflow supports manual dispatch if a download expires. It has read-only source access and does not publish a release or commit binaries.
 
-The workflow uses Windows Server 2022, a clean app directory, a temporary data location and a synthetic database from the v0.5 writer pinned to commit b6154aaf569e543a6c6153957d93c61a50684e8b. It verifies all payload hashes, starts the bundled interpreter by absolute path with system Python excluded from PATH, exercises pages and APIs, tests reinstall and reads retained records after uninstall. Browser checks use Edge and Playwright on the build host only. The lifecycle script refuses ordinary personal machines. Do not override this protection. A hosted Windows runner has developer tools installed, so this is an isolated runtime test rather than a machine with all Python installations physically removed.
+The workflow uses Windows Server 2022, a clean app directory, the disposable runner’s per-user ticket folder and a separate temporary profile with a synthetic database from the v0.5 writer pinned to commit b6154aaf569e543a6c6153957d93c61a50684e8b. It verifies all payload hashes, starts the bundled interpreter by absolute path with system Python excluded from PATH, exercises pages and APIs, tests reinstall and reads retained records after uninstall. It also checks refusal to overwrite a conflicting folder or update a running copy. Browser checks use Edge and Playwright on the build host only. They cover keyboard focus, storage outages and recovery, reduced motion, offline chat, narrow screens and report redaction using synthetic markers. The lifecycle script refuses ordinary personal machines. Do not override this protection. A hosted Windows runner has developer tools installed, so this is an isolated runtime test rather than a machine with all Python installations physically removed.
+
+## Verify a downloaded candidate
+
+Extract the private artifact into a new folder. From that folder, run these checks in PowerShell before launching the installer. Compare the printed revision with the successful Windows job’s full source commit. A later documentation commit can have a different ID. Check the source comparison on GitHub to confirm that only documentation changed.
+
+```powershell
+Get-Content .\REVISION.txt
+$expected = ((Get-Content .\SHA256SUMS.txt -Raw).Trim() -split '\s+')[0]
+$actual = (Get-FileHash .\SOL-1.0.0-rc1-win-x64.exe -Algorithm SHA256).Hash
+if ($expected -ne $actual) { throw 'Installer checksum mismatch' }
+```
+
+Check the original ZIP separately with Get-FileHash against the SHA-256 digest shown in the matching GitHub Actions upload step. Use the review record for the corresponding commit to cross-check the executable hash. The checksum list inside the ZIP alone cannot establish who produced the package.
 
 ## Data and rollback
 

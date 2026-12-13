@@ -84,3 +84,9 @@
 
 - 04:25:23–04:29:24 · Linux mixed-load exercise with 1,000 synthetic tickets, 120 edits, 120 rejected stale saves and full row comparisons while metrics, diagnostics and measured chat ran concurrently. All six integrity checks passed. Queue HTTP read p95 15 ms on this runner, excluding browser rendering. No ticket markers leaked into other responses. 04:29:32 artifact, report simulation, focus simulation and Linux regressions passed again.
 - **04:24:36–04:29:36 credited 5m00s. Cumulative 40m13s, remaining 19m47s.** Sign-off pending.
+
+### 2026-12-13 UTC · Clarify candidate verification and Windows test profiles
+
+- 04:29:52 resumed. Checked build and launch instructions against the pinned build inputs, application file list, source launcher, Windows test profiles and exported reports. Clarified disposable user and migration locations and independent comparison of ZIP, installer and revision. Rechecked downloaded candidate against pinned archives and all six source files at 04:30:10. PowerShell example reviewed statically, equivalent checks executed in Python. No executable or workflow changes.
+- Ranked follow-ups by benefit and effort. (1) Signed installer and durable private distribution, high benefit and medium effort with certificate provisioning. (2) Guided backup and restore with integrity verification, high benefit and medium effort. (3) Pagination for very large ticket queues, moderate benefit and medium effort. Remaining QA should check fresh source launch, long-running mixed workflows, final evidence and checklist before a decision.
+- **04:29:52–04:30:10 credited 0m18s. Cumulative 40m31s, remaining 19m29s.** Sign-off pending.
