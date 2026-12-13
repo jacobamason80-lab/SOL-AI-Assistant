@@ -1,8 +1,24 @@
 # SOL · Systems Operations Liaison
 
-A local PC dashboard for investigating slowdowns. Version 0.5 uses Python and psutil to sample the computer running SOL about every two seconds. It opens in a browser and works without AI.
+A local PC dashboard for investigating slowdowns. SOL uses Python and psutil to sample the computer running SOL about every two seconds. It opens in a browser and works without AI.
 
-## Start on Windows
+## Windows x64 installer (1.0.0 RC1, under review)
+
+Use the artifact from a successful Windows build for the commit you are testing. Extract the ZIP. Compare the output of `Get-FileHash .\SOL-1.0.0-rc1-win-x64.exe -Algorithm SHA256` with the installer entry in SHA256SUMS.txt. Stop if the hashes differ. The ZIP has a separate digest.
+
+Close SOL before installing or upgrading. Run the installer under your own Windows account, then open **SOL Assistant** from Start. The bundled Python runtime works without a separate Python installation. Ollama is optional. To uninstall, close SOL and remove **SOL Assistant** from Installed apps. Uninstall leaves the local ticket database in place.
+
+### Build from source on Windows
+
+Install Python 3.10+ and NSIS 3 with its standard Unicode compiler. From the repository root in PowerShell, run the following command with internet access for the pinned runtime and psutil downloads.
+
+```powershell
+python packaging/build.py "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+```
+
+Find the installer, payload manifest and installer checksum in `dist`. The automated install and removal test requires a fresh disposable GitHub-hosted Windows runner.
+
+## Run from source on Windows
 
 1. Install Python 3.10 or later with the Python launcher or Python on PATH.
 2. Download the repository using **Code → Download ZIP**. Extract the entire folder.
