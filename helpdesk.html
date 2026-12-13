@@ -350,20 +350,25 @@
       parent.append(e);
       return e;
     }
+    // Keep the button nodes mounted so keyboard focus survives filtering.
+    const statusButtons = new Map();
+    for (const [key, color] of Object.entries(colors)) {
+      const button = add($("#stats"), "button", key);
+      button.style.setProperty("--color", color);
+      statusButtons.set(key, { button, count: add(button, "b", "—") });
+      button.onclick = () => {
+        const filter = $("#filter");
+        filter.value = filter.value === key ? "" : key;
+        draw();
+      };
+    }
     function draw(message = "") {
       const query = $("#search").value.trim().toLowerCase(),
         status = $("#filter").value,
         priority = $("#priorityFilter").value;
-      $("#stats").replaceChildren();
-      for (const [key, color] of Object.entries(colors)) {
-        const button = add($("#stats"), "button", key);
-        button.style.setProperty("--color", color);
+      for (const [key, { button, count }] of statusButtons) {
         button.setAttribute("aria-pressed", key === status);
-        add(button, "b", tickets.filter((t) => t.status === key).length);
-        button.onclick = () => {
-          $("#filter").value = key === status ? "" : key;
-          draw();
-        };
+        count.textContent = tickets.filter((t) => t.status === key).length;
       }
       const visible = tickets.filter(
         (t) =>
@@ -487,6 +492,7 @@
           $("#search").value =
             "";
         draw("Saved #" + saved.id + " · ");
+        $("#list").firstElementChild?.focus();
       } catch (e) {
         $("#error").textContent = e.message;
       } finally {
