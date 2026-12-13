@@ -1,6 +1,12 @@
 # SOL 1.0 RC1 · release review
 
-**Pending verification. No release sign-off.** All timestamps UTC on 2026-12-12.
+**PASS · SOL v1.0 standalone installer and full review signed off 2026-12-13 05:26:13 UTC.** 60m00s of active review completed at 05:25:52 UTC. Approved for private use with the documented limitations. The tested package retains its 1.0.0 RC1 identifier. No public release or relabeling.
+
+[Reviewed source](https://github.com/jacobamason80-lab/SOL-AI-Assistant/commit/025ce3c424c45043a6d05cfe1823475fce0ac07a) · [Windows tests](https://github.com/jacobamason80-lab/SOL-AI-Assistant/actions/runs/49066291874/job/150929281359) · [Verified private ZIP](https://github.com/jacobamason80-lab/SOL-AI-Assistant/actions/runs/49066291874/artifacts/16655928228)
+
+## Historical checkpoints · 2026-12-12 UTC
+
+Earlier pending decisions below are historical. See the final checklist and closing entry for the decision.
 
 - 22:13 · Verified v0.5 base b6154aaf569e543a6c6153957d93c61a50684e8b. Linux baseline passed 21 tests. Native Windows check skipped.
 - 22:16:46 · NSIS 3.11 produced a 10,596,857-byte x64 candidate from the working tree. Initial SHA-256 99430170803dab03f26a5e6c6fedb15fc517653c594fc5bed4e129872e0ef905.
@@ -69,7 +75,7 @@
 - 04:24:43–04:24:54 · Independent ZIP download (10,540,156 bytes), digest 4651bf1d5a387754b43e8ce7b3aa4d51ce54ee6d669d54157435715fee5de5a4 matched GitHub logs and metadata. CRC, revision, PE signature and checksum list passed. Installer 10,547,417 bytes, SHA-256 490cf5f7099453d561a03027bb60870c78f2000361abbef19932cd43bee69e2d. Verified all 59 manifest hashes independently from the pinned dependency archives and six source files.
 - 04:25:08 · Node simulation exercised the shipped health report function across 2,048 combinations of threshold boundaries and unavailable collectors. All summary counts and threshold assertions passed. No synthetic private markers or undefined values appeared.
 
-#### Release checklist · 2026-12-13 UTC · provisional
+#### Final release checklist · 2026-12-13 UTC · passed
 
 | Requirement | Result and evidence |
 | --- | --- |
@@ -80,7 +86,8 @@
 | Help desk | Creation, edit, search, priority, status, notes, conflicts, outage recovery and persistence covered by Edge, SQLite and restart passes above. |
 | Keyboard and layout | Edge passed focus checks for all four status filters, ticket save, reopen and Escape, chat autofocus, and 320/768/1280 px page widths. Earlier automated axe subset passed. No screen reader certification. |
 | Regression | All 27 Windows tests passed. Linux passed 26, one native skip. |
-| Remaining | Finish active review, cross-check documentation and final revision, rank residual risks, record UTC decision. No release approval yet. |
+| Source setup and documentation | Pass with local dependency. Clean virtual environment, dependency verification, three source processes and profile separation detailed below. Windows installer verified independently. |
+| Final evidence and timer | Pass. 60m00s active. Build and idle gaps excluded. Closing decision 2026-12-13 05:26:13 UTC. |
 
 - 04:25:23–04:29:24 · Linux mixed-load exercise with 1,000 synthetic tickets, 120 edits, 120 rejected stale saves and full row comparisons while metrics, diagnostics and measured chat ran concurrently. All six integrity checks passed. Queue HTTP read p95 15 ms on this runner, excluding browser rendering. No ticket markers leaked into other responses. 04:29:32 artifact, report simulation, focus simulation and Linux regressions passed again.
 - **04:24:36–04:29:36 credited 5m00s. Cumulative 40m13s, remaining 19m47s.** Sign-off pending.
@@ -103,3 +110,9 @@
 
 - 05:13:17–05:19:17 · Continued the uninterrupted live Linux workload. For 180 paired submissions using identical starting revisions and distinct synthetic notes, one writer succeeded and one received 409 each time. Checked the accepted row on every cycle, both complete queues and SQLite integrity every 15 cycles. At cycle 360, 60 tickets were present in the shared profile, zero in the independent one. No mismatches. Metrics p95 256 ms. Main process held four descriptors at the checkpoint and averaged 0.367% CPU. Next pass exercises invalid edits and client restarts.
 - **05:13:17–05:19:17 credited 6m00s. Cumulative 53m25s, remaining 6m35s.** Sign-off pending.
+
+### 2026-12-13 UTC · closing evidence and sign-off
+
+- 05:19:17–05:25:19 · Final 180 cycles rejected invalid titles and stale revisions, accepted valid updates and restarted the second writer 12 times. Endurance pass finished all 540 cycles over 18 minutes. Final checks found 90 expected tickets in both shared views, zero in the other profile. All 36 periodic SQLite integrity checks and the closing check passed. No child process stderr. Primary process 20,260 KiB RSS, four descriptors at last sample, average CPU 0.383%, metrics p95 256 ms. Local Linux measurements only.
+- 05:24:58–05:25:52 · Verified artifact availability, source comparison and identical digest. Rechecked package hashes, dependency consistency and three Linux regression runs with distinct hash seeds. Each passed 26 and skipped one Windows-only check. Confirmed original v0.5 writer digest against the lifecycle fixture. Only documentation differs from the tested revision. Reconciled time records. **05:19:17–05:25:52 credited 6m35s. Total 60m00s, remaining 0.** Parallel checks counted once.
+- **PASS at 2026-12-13 05:26:13 UTC.** No unresolved release blockers for this private installer milestone. The binary remains unsigned. The private Actions download expires 2026-12-27 04:24:14 UTC. Keep the checksum with any private backup. Windows coverage uses hosted Server 2022 with developer tools excluded from the application PATH, not a physical Windows desktop. Automated accessibility checks do not substitute for assistive technology testing. Local SQLite is unencrypted, the loopback server has no sign-in and model advice can be wrong. Passing checks cannot guarantee zero defects.

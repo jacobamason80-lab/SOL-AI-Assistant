@@ -2,9 +2,9 @@
 
 A local PC dashboard for investigating slowdowns. SOL uses Python and psutil to sample the computer running SOL about every two seconds. It opens in a browser and works without AI.
 
-## Windows x64 installer (1.0.0 RC1, under review)
+## Windows x64 installer (1.0.0 RC1, private QA passed)
 
-Use the artifact from a successful Windows build for the commit you are testing. Extract the ZIP. Compare the output of `Get-FileHash .\SOL-1.0.0-rc1-win-x64.exe -Algorithm SHA256` with the installer entry in SHA256SUMS.txt. Stop if the hashes differ. The ZIP has a separate digest.
+See the [signed-off review](REVIEW.md) for the tested revision, hashes and limitations. The [private Windows download](https://github.com/jacobamason80-lab/SOL-AI-Assistant/actions/runs/49066291874/artifacts/16655928228) expires December 27, 2026 at 04:24 UTC. The installer is unsigned. Extract the ZIP. Compare the output of `Get-FileHash .\SOL-1.0.0-rc1-win-x64.exe -Algorithm SHA256` with the installer entry in SHA256SUMS.txt. Stop if the hashes differ. The ZIP has a separate digest.
 
 Close SOL before installing or upgrading. Run the installer under your own Windows account, then open **SOL Assistant** from Start. The bundled Python runtime works without a separate Python installation. Ollama is optional. To uninstall, close SOL and remove **SOL Assistant** from Installed apps. Uninstall leaves the local ticket database in place.
 
