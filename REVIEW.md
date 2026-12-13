@@ -47,3 +47,10 @@
 - 03:21:59 · Chat with four prior turns, event explanation and dashboard explanation each passed remote-only model refusal, malformed body, missing answer, offline and success cases. No ticket, raw event message, timestamp or host marker reached the fixture. Remote-only listings stopped at discovery.
 - 03:22:59–03:25:59 · Four real 60 s socket timeouts, separately stalling model discovery and generation on chat and event explanation, returned 503. Each retry recovered. During stalls 240 paired metrics and ticket reads succeeded. Dashboard explanation timeout tests still in progress.
 - **03:21:30–03:26:37 credited 5m07s. Total 22m03s, 37m57s remaining.** No sign-off.
+
+### 2026-12-13 UTC · Verify limited diagnostics, collector timeouts and recovery
+
+- Recovered 03:26:37–03:27:59 (82 s) from timestamped model fixture results. Dashboard model discovery and generation each hit a 60 s timeout and then recovered. All six timeout cases completed with 360 successful paired reads in total. Running model test overlapped a checkpoint and was counted once. Credit now 23m25s before resume. No credit for interrupted diagnostics or the gap.
+- Resumed 04:09:44, revised deadline 04:46:19 if uninterrupted. Confirmed main cee7127 differs from dc37d92 only in REVIEW.md. Run 49060407336 remains successful with the same available artifact digest. Isolated Linux source rerun passed 26 tests with the native Windows test skipped.
+- 04:10:12–04:15:06 · 16 passes with simulated Windows collectors using real 18 s subprocess timeouts on Linux. Alternated startup and event failures, permission denial and valid Unicode fixtures. Verified inaccessible process counting, unavailable TCP data, partial results and case-insensitive duplicate startup names. 272 overlapping snapshots returned 409 as designed while 272 metrics calls succeeded. The lock released and a fresh snapshot succeeded after every timeout. Live Windows happy path remains covered by the packaged job.
+- **04:09:44–04:15:06 credited 5m22s. Cumulative 28m47s, remaining 31m13s.** Sign-off pending.
