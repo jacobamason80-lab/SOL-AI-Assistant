@@ -8,9 +8,11 @@ Use the artifact from a successful Windows build for the commit you are testing.
 
 Close SOL before installing or upgrading. Run the installer under your own Windows account, then open **SOL Assistant** from Start. The bundled Python runtime works without a separate Python installation. Ollama is optional. To uninstall, close SOL and remove **SOL Assistant** from Installed apps. Uninstall leaves the local ticket database in place.
 
+Setup checks for a running SOL interpreter and an unrecognized program folder or Start shortcut before replacing files. If blocked, close the SOL terminal and check the folder and shortcut. Preserve any unrelated files. Back up the data folder before upgrading. See [build and recovery instructions](BUILD-WINDOWS.md).
+
 ### Build from source on Windows
 
-Install Python 3.10+ and NSIS 3 with its standard Unicode compiler. From the repository root in PowerShell, run the following command with internet access for the pinned runtime and psutil downloads.
+For the tested build environment use Python 3.12 x64 and NSIS 3.11 with its standard Unicode compiler. From the repository root in PowerShell, run the following command with internet access for the pinned runtime and psutil downloads.
 
 ```powershell
 python packaging/build.py "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
@@ -48,6 +50,8 @@ Watch the chart for 30 seconds, open a large app, and compare CPU and memory bef
 Choose **Help desk** on the dashboard, then **New ticket**. Enter a title, describe the issue and select Low, Normal, High or Urgent. Select the ticket in the queue to edit it. Choose Open, In progress, Waiting or Resolved. Resolution notes are required for Resolved. Reopen a ticket by changing its status to Open.
 
 Search by ID, title, description or resolution notes. Select a status count to filter the queue, or combine the status and priority menus. Counts cover all tickets. **Refresh** loads changes from other tabs. If another tab saved first, copy your unsaved edits, cancel, refresh and reopen the ticket. SOL checks revisions to prevent stale edits from overwriting newer ones.
+
+If the queue fails to load, SOL pauses editing and keeps the warning visible while you filter. Any visible rows are from the last successful load. Check folder permissions and available disk space, then choose **Refresh**. If a save times out, copy your notes and check the refreshed list before retrying to avoid a duplicate.
 
 ### Local data and upgrades
 

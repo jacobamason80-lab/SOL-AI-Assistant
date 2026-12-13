@@ -49,6 +49,10 @@ def exercise(app, user, create):
             require(b"<html" in call(route), route)
         require("cpu" in json.loads(call("/metrics")), "Metrics")
         if create:
+            blocked = subprocess.run([str(PACKAGE), "/S"], timeout=40)
+            require(blocked.returncode != 0, "Setup accepted a running application")
+            require(b"<html" in call("/"), "Interrupted active application")
+            print("In-use upgrade guard passed")
             require(json.loads(call("/tickets")) == [], "Unexpected existing tickets")
             call("/tickets", dict(title="Synthetic upgrade check", priority="Normal", status="Open"))
         records = json.loads(call("/tickets"))
@@ -103,9 +107,21 @@ def main():
     local = Path(os.environ["LOCALAPPDATA"])
     app = local / "Programs" / "SOL"
     require(not app.exists() and not (local / "SOL").exists(), "Expected a fresh runner")
+    app.mkdir(parents=True)
+    marker = app / "sol.py"
+    marker.write_text("test")
+    unrelated = app / "manifest.json"
+    unrelated.write_text("{}")
+    blocked = subprocess.run([str(PACKAGE), "/S"], timeout=40)
+    require(blocked.returncode != 0 and set(app.iterdir()) == {marker, unrelated}
+            and marker.read_text() == "test" and unrelated.read_text() == "{}", "Folder conflict guard")
+    unrelated.unlink()
+    marker.unlink()
+    app.rmdir()
+    print("Unrelated directory guard passed")
     manifest = json.loads((ROOT / "dist" / "manifest.json").read_bytes())
     with tempfile.TemporaryDirectory() as td:
-        user = Path(td)
+        user = local  # disposable runner, actual per-user data location
         for create in (True, False):
             subprocess.run([str(PACKAGE), "/S"], check=True, timeout=120)
             for path, sha in manifest.items():
@@ -113,9 +129,14 @@ def main():
             check_shortcut()
             exercise(app, user, create)
             print("Clean launch passed" if create else "Reinstall preserved synthetic ticket")
-        upgraded = user / "Upgrade test ü"
+        upgraded = Path(td) / "Upgrade test ü"
         upgraded.mkdir()
         check_upgrade(app, upgraded)
+        preserved = {}
+        for root in (user, upgraded):
+            with closing(sqlite3.connect(root / "SOL" / "tickets.sqlite3")) as db:
+                preserved[root] = db.execute("SELECT * FROM tickets ORDER BY id").fetchall()
+                require(len(preserved[root]) == 2, "Expected original and browser ticket")
         subprocess.run([str(app / "Uninstall.exe"), "/S"], check=True, timeout=120)
         for _ in range(100):
             if not app.exists():
@@ -127,7 +148,23 @@ def main():
             with closing(sqlite3.connect(root / "SOL" / "tickets.sqlite3")) as db:
                 require(db.execute("SELECT title FROM tickets WHERE id=1").fetchone()
                         == ("Synthetic upgrade check",), "Lost ticket after uninstall")
-        print("Uninstall preserved separate ticket file")
+                require(db.execute("SELECT * FROM tickets ORDER BY id").fetchall()
+                        == preserved[root], "Uninstall changed ticket contents")
+        script = r"""
+        $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'SOL Assistant.lnk'
+        if (Test-Path -LiteralPath $link) { throw 'Left Start shortcut' }
+        """
+        subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
+                       timeout=30, check=True)
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                                r"Software\Microsoft\Windows\CurrentVersion\Uninstall\SOL-Assistant",
+                                0, winreg.KEY_READ | winreg.KEY_WOW64_32KEY):
+                raise RuntimeError("Uninstall registration remains")
+        except FileNotFoundError:
+            pass
+        print("Uninstall removed registration and shortcut and preserved all ticket fields")
 
 
 if __name__ == "__main__":

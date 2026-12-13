@@ -342,6 +342,7 @@
         select.add(new Option(p, p));
     let tickets = [],
       current = null,
+      loadError = "",
       loaded = false;
     function add(parent, tag, text) {
       const e = document.createElement(tag);
@@ -391,7 +392,7 @@
         );
       }
       $("#notice").textContent =
-        message +
+        loadError + message +
         (loaded
           ? visible.length +
             " of " +
@@ -427,13 +428,16 @@
       $("#list").inert = true;
       try {
         tickets = await api();
+        loadError = "";
         loaded = true;
         draw();
       } catch (e) {
-        $("#notice").textContent = e.message + " Refresh to retry.";
+        loadError = e.message + " Refresh before editing. " +
+          (loaded ? "Showing the last successful load. " : "");
+        draw();
       } finally {
-        $("#refresh").disabled = $("#new").disabled = false;
-        $("#list").inert = false;
+        $("#refresh").disabled = false;
+        $("#new").disabled = $("#list").inert = Boolean(loadError);
       }
     }
     function edit(ticket) {

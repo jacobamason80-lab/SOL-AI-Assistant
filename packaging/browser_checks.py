@@ -39,6 +39,26 @@ def exercise_browser(url):
             with page.expect_popup() as opened:
                 page.get_by_role("link", name="Help desk").click()
             desk = opened.value
+            # A failed read must not let a later save hide the existing queue.
+            expect(desk.locator(".ticket")).to_have_count(1)
+            def unavailable(route):
+                route.fulfill(status=503, json={"error": "Synthetic outage."})
+            for initial in (True, False):
+                desk.route("**/tickets", unavailable, times=1)
+                if initial:
+                    desk.reload()
+                else:
+                    desk.click("#refresh")
+                expect(desk.locator("#notice")).to_contain_text("Synthetic outage")
+                desk.fill("#search", "Synthetic")
+                expect(desk.locator("#notice")).to_contain_text("Refresh before editing")
+                expect(desk.locator("#new")).to_be_disabled()
+                assert desk.locator("#list").evaluate("el => el.inert")
+                desk.click("#refresh")
+                expect(desk.locator("#new")).to_be_enabled()
+                expect(desk.locator("#notice")).not_to_contain_text("Synthetic outage")
+                expect(desk.locator(".ticket")).to_have_count(1)
+                desk.fill("#search", "")
             desk.click("#new")
             desk.fill('[name=title]', "Fixture <b>printer</b>")
             desk.select_option('[name=priority]', "High")
