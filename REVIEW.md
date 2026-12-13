@@ -40,3 +40,10 @@
 - 03:16:53 · Earlier loopback stress pass finished with 960 successful dashboard polls, 120 paired write races, 120 stale updates refused and all integrity checks passing. The overlap with build and other tests adds zero extra time.
 - 03:16:01–03:21:02 · Live Linux SOL child, temporary profile. 150 polls at 2 s intervals, 30 measured chat comparisons and 10 diagnostic captures. Capacity, CPU count and disk readings agreed with psutil within test tolerances. Memory percentage matched all 150 checks. Windows-only collectors reported unavailable. Metrics p95 255 ms including the 250 ms CPU sample. Mean child CPU 0.153% on this runner, resident memory 17,104 to 17,700 KiB, four open descriptors at all sampling boundaries. No ticket DB created or stderr output. These are local observations, not Windows performance guarantees.
 - **03:15:18–03:21:02 credited 5m44s. Cumulative 16m56s, remaining 43m04s.** Continue recovery, privacy and end-to-end checks before sign-off.
+
+### 2026-12-13 UTC · local model transport
+
+- Resumed 03:21:30 after excluding checkpoint overhead. Adjusted deadline 04:04:34. Used an isolated loopback HTTP fixture, synthetic snapshot and ticket, not real inference. An initial test marker matched the literal word “secrets” in the system prompt. Replaced it with unique synthetic markers before evaluating privacy.
+- 03:21:59 · Chat with four prior turns, event explanation and dashboard explanation each passed remote-only model refusal, malformed body, missing answer, offline and success cases. No ticket, raw event message, timestamp or host marker reached the fixture. Remote-only listings stopped at discovery.
+- 03:22:59–03:25:59 · Four real 60 s socket timeouts, separately stalling model discovery and generation on chat and event explanation, returned 503. Each retry recovered. During stalls 240 paired metrics and ticket reads succeeded. Dashboard explanation timeout tests still in progress.
+- **03:21:30–03:26:37 credited 5m07s. Total 22m03s, 37m57s remaining.** No sign-off.
