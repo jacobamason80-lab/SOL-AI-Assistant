@@ -98,3 +98,8 @@
 - 05:07:46–05:07:57 · Downloaded the final Actions ZIP again. Verified the GitHub digest, CRC, revision, executable header and hash, and all 59 payload entries against pinned archives and fresh sources. Rechecked the native job including both Edge passes, legacy writer and 27 passing tests.
 - 05:13:17 · 180 alternating edits on 30 tickets. Every 15 cycles both writers returned the full expected queue and the other profile stayed empty. Integrity passed throughout. 180 metrics and comparison requests each, 60 diagnostic captures, 180 cross-origin denials. Metrics p95 256 ms on this host.
 - **05:06:23–05:13:17 credited 6m54s. Cumulative 47m25s, remaining 12m35s.** Sign-off pending.
+
+### 2026-12-13 UTC · Confirm competing saves across independent SOL processes
+
+- 05:13:17–05:19:17 · Continued the uninterrupted live Linux workload. For 180 paired submissions using identical starting revisions and distinct synthetic notes, one writer succeeded and one received 409 each time. Checked the accepted row on every cycle, both complete queues and SQLite integrity every 15 cycles. At cycle 360, 60 tickets were present in the shared profile, zero in the independent one. No mismatches. Metrics p95 256 ms. Main process held four descriptors at the checkpoint and averaged 0.367% CPU. Next pass exercises invalid edits and client restarts.
+- **05:13:17–05:19:17 credited 6m00s. Cumulative 53m25s, remaining 6m35s.** Sign-off pending.
