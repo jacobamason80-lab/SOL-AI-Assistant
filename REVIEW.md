@@ -62,3 +62,25 @@
 - **04:15:31–04:21:04 credited 5m33s. Cumulative 34m20s, remaining 25m40s.** Sign-off pending.
 
 - 04:21:27–04:22:20 · Node DOM simulation showed all four status buttons lost focus when rebuilt. Kept the controls mounted and focused the freshly saved ticket. All four retained focus in the simulation. Linux regression passed 26 with one native skip. Added packaged Edge tests for focus, keyboard reopening and cancellation, threshold boundaries and aggregate export with synthetic private markers after filtering. **53 s credited, total 35m13s, remaining 24m47s.** Pause for rebuild. Pending Windows results.
+
+### 2026-12-13 UTC · Record packaged Edge checks, installer verification and provisional release checklist
+
+- 04:24:36 resumed after excluding the entire rebuild window. Earliest finish 04:49:23. [Candidate 025ce3c](https://github.com/jacobamason80-lab/SOL-AI-Assistant/commit/025ce3c424c45043a6d05cfe1823475fce0ac07a) · [Windows job](https://github.com/jacobamason80-lab/SOL-AI-Assistant/actions/runs/49066291874/job/150929281359) · [private artifact 16655928228](https://github.com/jacobamason80-lab/SOL-AI-Assistant/actions/runs/49066291874/artifacts/16655928228), expires 2026-12-27 04:24:14 UTC.
+- 04:24:43–04:24:54 · Independent ZIP download (10,540,156 bytes), digest 4651bf1d5a387754b43e8ce7b3aa4d51ce54ee6d669d54157435715fee5de5a4 matched GitHub logs and metadata. CRC, revision, PE signature and checksum list passed. Installer 10,547,417 bytes, SHA-256 490cf5f7099453d561a03027bb60870c78f2000361abbef19932cd43bee69e2d. Verified all 59 manifest hashes independently from the pinned dependency archives and six source files.
+- 04:25:08 · Node simulation exercised the shipped health report function across 2,048 combinations of threshold boundaries and unavailable collectors. All summary counts and threshold assertions passed. No synthetic private markers or undefined values appeared.
+
+#### Release checklist · 2026-12-13 UTC · provisional
+
+| Requirement | Result and evidence |
+| --- | --- |
+| Windows setup, upgrade, data and removal | Pass on hosted Server 2022. Job 150929281359 verified payload hashes, clean start without system Python on PATH, shortcut, folder and busy checks, reinstall, v0.5 upgrade and removal preserving all fields. Python present elsewhere on runner. |
+| Dashboard, history, motion and reports | Edge 158 passed twice, including reduced motion and downloads. Linux metrics and load measurements above. |
+| Chat and optional local AI | Edge offline tip, clear and measured answers passed. Live local model exercised on earlier candidate, unchanged model code. Loopback fixture covered context, remote refusal, errors and privacy. Advice can be incorrect. |
+| Windows diagnostics | All five collectors returned data in packaged tests. Permission and timeout failures simulated separately. Report redaction and summary counts passed with synthetic Edge fixtures. |
+| Help desk | Creation, edit, search, priority, status, notes, conflicts, outage recovery and persistence covered by Edge, SQLite and restart passes above. |
+| Keyboard and layout | Edge passed focus checks for all four status filters, ticket save, reopen and Escape, chat autofocus, and 320/768/1280 px page widths. Earlier automated axe subset passed. No screen reader certification. |
+| Regression | All 27 Windows tests passed. Linux passed 26, one native skip. |
+| Remaining | Finish active review, cross-check documentation and final revision, rank residual risks, record UTC decision. No release approval yet. |
+
+- 04:25:23–04:29:24 · Linux mixed-load exercise with 1,000 synthetic tickets, 120 edits, 120 rejected stale saves and full row comparisons while metrics, diagnostics and measured chat ran concurrently. All six integrity checks passed. Queue HTTP read p95 15 ms on this runner, excluding browser rendering. No ticket markers leaked into other responses. 04:29:32 artifact, report simulation, focus simulation and Linux regressions passed again.
+- **04:24:36–04:29:36 credited 5m00s. Cumulative 40m13s, remaining 19m47s.** Sign-off pending.
